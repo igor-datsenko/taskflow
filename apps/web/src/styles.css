@@ -1,0 +1,27 @@
+:root {
+  --tf-ink: #18211b;
+  --tf-muted: #647067;
+  --tf-surface: rgba(255, 252, 245, 0.9);
+  --tf-border: rgba(24, 33, 27, 0.14);
+  --tf-accent: #c66a3d;
+  --tf-bg: #f3ead8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  color: var(--tf-ink);
+  font-family: Georgia, 'Times New Roman', serif;
+  background:
+    radial-gradient(circle at 14% 12%, rgba(198, 106, 61, 0.22), transparent 28rem),
+    radial-gradient(circle at 86% 16%, rgba(65, 115, 84, 0.22), transparent 24rem),
+    linear-gradient(135deg, #fff8eb 0%, var(--tf-bg) 55%, #dfcdae 100%);
+}
