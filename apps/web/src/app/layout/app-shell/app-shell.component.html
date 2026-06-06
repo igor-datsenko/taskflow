@@ -1,0 +1,30 @@
+<div class="app-shell">
+  <header class="header">
+    <a class="brand" routerLink="/" aria-label="TaskFlow home">TaskFlow</a>
+
+    <nav class="nav" aria-label="Primary navigation">
+      @if (isAuthenticated()) {
+        <a routerLink="/dashboard">Dashboard</a>
+      }
+
+    </nav>
+
+    @if (isAuthenticated()) {
+      <div class="account">
+        <span class="user-email">{{ currentUser()?.email }}</span>
+        <button type="button" class="link-button" (click)="logout()" [disabled]="isLoggingOut">
+          {{ isLoggingOut ? 'Logging out...' : 'Logout' }}
+        </button>
+      </div>
+    } @else {
+      <div class="account">
+        <a routerLink="/login">Login</a>
+        <a routerLink="/register">Register</a>
+      </div>
+    }
+  </header>
+
+  <main class="main">
+    <router-outlet />
+  </main>
+</div>

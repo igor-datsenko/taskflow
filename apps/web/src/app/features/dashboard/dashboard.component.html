@@ -1,0 +1,16 @@
+<section class="dashboard-card" aria-labelledby="dashboard-title">
+  <p class="eyebrow">Dashboard</p>
+  <h1 id="dashboard-title">Welcome to TaskFlow</h1>
+
+  @let user = currentUser();
+  @if (user) {
+    <p class="user-line">
+      Signed in as <strong>{{ user.email }}</strong>
+    </p>
+  }
+
+
+  <button type="button" (click)="logout()" [disabled]="isLoggingOut">
+    {{ isLoggingOut ? 'Logging out...' : 'Logout' }}
+  </button>
+</section>

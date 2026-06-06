@@ -1,6 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    "moduleResolution": "Bundler",
     "outDir": "dist/out-tsc",
     "types": []
   },

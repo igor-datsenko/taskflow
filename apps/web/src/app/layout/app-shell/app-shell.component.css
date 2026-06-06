@@ -1,0 +1,82 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.app-shell {
+  display: grid;
+  min-height: 100vh;
+  grid-template-rows: auto 1fr;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--tf-border);
+  background: rgba(255, 252, 245, 0.82);
+  backdrop-filter: blur(16px);
+}
+
+.brand {
+  color: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+
+.nav {
+  flex: 1;
+}
+
+.nav,
+.account {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+a,
+.link-button {
+  color: var(--tf-ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.link-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.link-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.user-email {
+  color: var(--tf-muted);
+  font-family: 'Trebuchet MS', Verdana, sans-serif;
+  font-size: 0.9rem;
+}
+
+.main {
+  padding: clamp(2rem, 7vw, 6rem) clamp(1rem, 4vw, 3rem);
+}
+
+@media (max-width: 720px) {
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .account {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}

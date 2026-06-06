@@ -2,7 +2,7 @@
 
 TaskFlow is a collaborative project and task management platform inspired by Trello, Jira, and Linear.
 
-This repository contains the initial monorepo foundation plus backend infrastructure for future business modules. Authentication, authorization, workspaces, projects, tasks, realtime features, and AI features are intentionally not implemented yet.
+This repository contains the initial monorepo foundation plus authentication infrastructure for future business modules. Workspaces, projects, tasks, realtime features, and AI features are intentionally not implemented yet.
 
 ## Technology Stack
 
@@ -97,6 +97,15 @@ npm run dev:api
 The API runs on `http://localhost:3000`.
 The Angular app runs on `http://localhost:4200`.
 
+Local development URLs:
+
+```text
+Angular app: http://localhost:4200
+API base URL: http://localhost:3000/api
+Swagger UI: http://localhost:3000/api/docs
+OpenAPI JSON: http://localhost:3000/api/docs-json
+```
+
 ## API URLs
 
 Health check:
@@ -186,6 +195,34 @@ The same current-user profile is also available at:
 
 ```text
 GET /api/users/me
+```
+
+## Frontend Authentication Flow
+
+The Angular app has authentication routes at:
+
+```text
+http://localhost:4200/login
+http://localhost:4200/register
+http://localhost:4200/dashboard
+```
+
+Frontend auth behavior:
+
+- Register and login call the API endpoints under `http://localhost:3000/api/auth`.
+- Successful auth responses store the current user, access token, and refresh token in `localStorage`.
+- The dashboard route is protected; unauthenticated users are redirected to `/login`.
+- Refreshing the browser restores auth state from `localStorage`.
+- API requests receive `Authorization: Bearer ACCESS_TOKEN`, except login and register.
+- A `401` response clears local auth state and redirects to `/login`.
+- Logout calls `/api/auth/logout` when a refresh token exists, then clears local state.
+
+Local storage keys:
+
+```text
+taskflow.accessToken
+taskflow.refreshToken
+taskflow.user
 ```
 
 ## Available npm Scripts
