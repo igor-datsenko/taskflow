@@ -17,6 +17,7 @@
     "dev:web": "npm run dev -w @taskflow/web",
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prisma:generate": "npm run prisma:generate -w @taskflow/api",

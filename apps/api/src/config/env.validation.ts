@@ -6,6 +6,8 @@ export type EnvConfig = {
   DATABASE_URL: string;
   JWT_ACCESS_SECRET: string;
   JWT_REFRESH_SECRET: string;
+  JWT_ACCESS_EXPIRES_IN: string;
+  JWT_REFRESH_EXPIRES_IN: string;
   WEB_ORIGIN?: string;
 };
 
@@ -42,6 +44,8 @@ export function validateEnv(config: Record<string, unknown>): EnvConfig {
     DATABASE_URL: readRequired(config, 'DATABASE_URL'),
     JWT_ACCESS_SECRET: readRequired(config, 'JWT_ACCESS_SECRET'),
     JWT_REFRESH_SECRET: readRequired(config, 'JWT_REFRESH_SECRET'),
+    JWT_ACCESS_EXPIRES_IN: readRequired(config, 'JWT_ACCESS_EXPIRES_IN'),
+    JWT_REFRESH_EXPIRES_IN: readRequired(config, 'JWT_REFRESH_EXPIRES_IN'),
     WEB_ORIGIN: typeof webOrigin === 'string' && webOrigin.length > 0 ? webOrigin : undefined,
   };
 }

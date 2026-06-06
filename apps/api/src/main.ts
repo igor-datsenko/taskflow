@@ -27,6 +27,7 @@ async function bootstrap(): Promise<void> {
     .setTitle('TaskFlow API')
     .setDescription('Collaborative project and task management platform API')
     .setVersion('0.1.0')
+    .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, document, {

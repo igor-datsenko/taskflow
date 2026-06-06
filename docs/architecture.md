@@ -24,4 +24,14 @@ Swagger/OpenAPI is available at `/api/docs`, with the raw OpenAPI document at `/
 
 Request validation is configured globally with Nest's `ValidationPipe` using whitelist, forbidden non-whitelisted properties, and transformation. A global HTTP exception filter returns consistent error responses with status code, message, error, timestamp, and request path.
 
-This foundation intentionally avoids authentication, authorization, login/register endpoints, workspaces, projects, tasks, realtime features, and AI features.
+## Authentication Foundation
+
+Authentication is implemented as a dedicated `AuthModule` under `apps/api/src/modules/auth`. It owns registration, login, refresh, logout, and current-user endpoints.
+
+The `UsersModule` under `apps/api/src/modules/users` provides reusable user access logic through a service and repository. It exposes a minimal protected `GET /api/users/me` endpoint for the current user profile.
+
+JWT access tokens use Passport JWT through a reusable `JwtAuthGuard` and `JwtStrategy`. Access tokens contain `sub`, `email`, and `role`; refresh tokens contain `sub` and `type: "refresh"`. Refresh token persistence and blacklisting are intentionally deferred.
+
+The shared `CurrentUser` decorator reads the authenticated user from the request and keeps protected controllers free from raw request handling.
+
+This foundation intentionally avoids authorization policies, workspace logic, project logic, task logic, realtime features, and AI features.

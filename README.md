@@ -59,6 +59,8 @@ PORT=3000
 DATABASE_URL=postgresql://taskflow:taskflow@localhost:5432/taskflow
 JWT_ACCESS_SECRET=change-me-access-secret
 JWT_REFRESH_SECRET=change-me-refresh-secret
+JWT_ACCESS_EXPIRES_IN=15m
+JWT_REFRESH_EXPIRES_IN=7d
 WEB_ORIGIN=http://localhost:4200
 ```
 
@@ -125,6 +127,67 @@ OpenAPI JSON:
 http://localhost:3000/api/docs-json
 ```
 
+## Authentication
+
+Auth endpoints are available under `/api/auth`.
+
+Register:
+
+```bash
+curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@example.com",
+    "password": "StrongPassword123!",
+    "firstName": "John",
+    "lastName": "Doe"
+  }'
+```
+
+Login:
+
+```bash
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "user@example.com",
+    "password": "StrongPassword123!"
+  }'
+```
+
+Refresh tokens:
+
+```bash
+curl -X POST http://localhost:3000/api/auth/refresh \
+  -H "Content-Type: application/json" \
+  -d '{
+    "refreshToken": "REFRESH_TOKEN"
+  }'
+```
+
+Logout is currently stateless and does not persist or blacklist refresh tokens:
+
+```bash
+curl -X POST http://localhost:3000/api/auth/logout \
+  -H "Content-Type: application/json" \
+  -d '{
+    "refreshToken": "REFRESH_TOKEN"
+  }'
+```
+
+Use the access token as a Bearer token for protected endpoints:
+
+```bash
+curl http://localhost:3000/api/auth/me \
+  -H "Authorization: Bearer ACCESS_TOKEN"
+```
+
+The same current-user profile is also available at:
+
+```text
+GET /api/users/me
+```
+
 ## Available npm Scripts
 
 ```bash
@@ -135,6 +198,7 @@ npm run build
 npm run lint
 npm run format
 npm run format:check
+npm run test
 npm run prisma:generate
 npm run prisma:migrate
 npm run prisma:studio
