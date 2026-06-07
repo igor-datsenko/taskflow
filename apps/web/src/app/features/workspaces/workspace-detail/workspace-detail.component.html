@@ -1,0 +1,39 @@
+<section class="page-card" aria-labelledby="workspace-title">
+  <a class="text-link" routerLink="/workspaces">Back to workspaces</a>
+
+  @if (isLoading()) {
+    <p class="muted">Loading workspace...</p>
+  } @else if (errorMessage()) {
+    <div class="notice error" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" (click)="loadWorkspace()">Retry</button>
+    </div>
+  } @else if (workspace) {
+    <div class="page-header">
+      <div>
+        <p class="eyebrow">{{ workspace.currentUserRole }}</p>
+        <h1 id="workspace-title">{{ workspace.name }}</h1>
+        <p class="muted">Slug: {{ workspace.slug }}</p>
+      </div>
+    </div>
+
+    <p class="description">{{ workspace.description || 'No description yet.' }}</p>
+
+    <dl class="facts">
+      <div><dt>Members</dt><dd>{{ workspace.membersCount }}</dd></div>
+      <div><dt>Created</dt><dd>{{ workspace.createdAt | date: 'mediumDate' }}</dd></div>
+      <div><dt>Updated</dt><dd>{{ workspace.updatedAt | date: 'mediumDate' }}</dd></div>
+    </dl>
+
+    <nav class="action-row" aria-label="Workspace sections">
+      <a class="button" [routerLink]="['/workspaces', workspace.id, 'members']">Members</a>
+      <a class="button" [routerLink]="['/workspaces', workspace.id, 'invitations']">Invitations</a>
+      <a class="button secondary" [routerLink]="['/workspaces', workspace.id, 'settings']">Settings</a>
+    </nav>
+
+    <section class="placeholder">
+      <h2>Projects</h2>
+      <p>Projects will appear here in the next stage.</p>
+    </section>
+  }
+</section>

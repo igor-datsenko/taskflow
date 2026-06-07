@@ -1,0 +1,79 @@
+<section class="page-card" aria-labelledby="invitations-title">
+  <a class="text-link" [routerLink]="['/workspaces', workspaceId]">Back to workspace</a>
+  <p class="eyebrow">Invitations</p>
+  <h1 id="invitations-title">Workspace invitations</h1>
+
+  @if (isLoading()) {
+    <p class="muted">Loading invitations...</p>
+  } @else {
+    @if (!canInvite) {
+      <div class="notice">You can view this workspace, but you do not have permission to manage invitations.</div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="createInvitation()" novalidate>
+        <label>
+          Email
+          <input type="email" formControlName="email" autocomplete="email" />
+        </label>
+        <label>
+          Role
+          <select formControlName="role">
+            @for (role of roles; track role) {
+              <option [ngValue]="role">{{ role }}</option>
+            }
+          </select>
+        </label>
+        <button type="submit" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Creating...' : 'Create invitation' }}
+        </button>
+      </form>
+      @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+        <p class="field-error">Email is required.</p>
+      }
+      @if (form.controls.email.touched && form.controls.email.hasError('email')) {
+        <p class="field-error">Enter a valid email address.</p>
+      }
+    }
+
+    @if (errorMessage) {
+      <p class="form-error" role="alert">{{ errorMessage }}</p>
+    }
+    @if (successMessage) {
+      <p class="success" role="status">{{ successMessage }}</p>
+    }
+
+    @if (latestInvitation) {
+      <div class="token-box">
+        <h2>Development accept link</h2>
+        <p class="muted">Share this local link with the invited user after they register or log in.</p>
+        <code>{{ acceptLink(latestInvitation.token) }}</code>
+      </div>
+    }
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Expires</th>
+            <th>Status</th>
+            <th>Local link</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (invitation of invitations; track invitation.id) {
+            <tr>
+              <td>{{ invitation.email }}</td>
+              <td>{{ invitation.role }}</td>
+              <td>{{ invitation.expiresAt | date: 'medium' }}</td>
+              <td>{{ invitation.acceptedAt ? 'Accepted' : 'Pending' }}</td>
+              <td><code>{{ acceptLink(invitation.token) }}</code></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5">No invitations yet.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

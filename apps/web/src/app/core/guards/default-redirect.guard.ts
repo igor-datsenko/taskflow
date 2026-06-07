@@ -7,5 +7,5 @@ export const defaultRedirectGuard: CanActivateFn = () => {
   const authState = inject(AuthStateService);
   const router = inject(Router);
 
-  return router.createUrlTree([authState.isAuthenticated() ? '/dashboard' : '/login']);
+  return router.createUrlTree([authState.isAuthenticated() ? '/workspaces' : '/login']);
 };

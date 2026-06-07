@@ -44,6 +44,18 @@ button {
   cursor: pointer;
 }
 
+.workspace-link {
+  display: inline-block;
+  margin: 0 1rem 1rem 0;
+  border-radius: 999px;
+  padding: 1rem 1.25rem;
+  color: #fff8eb;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--tf-ink);
+}
+
 button:disabled {
   cursor: wait;
   opacity: 0.7;

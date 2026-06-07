@@ -1,0 +1,40 @@
+<section class="page-card" aria-labelledby="workspaces-title">
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Workspaces</p>
+      <h1 id="workspaces-title">Your workspaces</h1>
+    </div>
+    <a class="button" routerLink="/workspaces/new">Create workspace</a>
+  </div>
+
+  @if (isLoading()) {
+    <p class="muted">Loading workspaces...</p>
+  } @else if (errorMessage()) {
+    <div class="notice error" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" (click)="loadWorkspaces()">Retry</button>
+    </div>
+  } @else if (workspaces.length === 0) {
+    <div class="empty-state">
+      <p>No workspaces yet. Create your first workspace.</p>
+      <a class="button" routerLink="/workspaces/new">Create workspace</a>
+    </div>
+  } @else {
+    <div class="workspace-grid">
+      @for (workspace of workspaces; track workspace.id) {
+        <article class="workspace-card">
+          <div>
+            <h2>{{ workspace.name }}</h2>
+            <p class="muted">{{ workspace.description || 'No description yet.' }}</p>
+          </div>
+          <dl>
+            <div><dt>Role</dt><dd>{{ workspace.currentUserRole }}</dd></div>
+            <div><dt>Members</dt><dd>{{ workspace.membersCount }}</dd></div>
+            <div><dt>Created</dt><dd>{{ workspace.createdAt | date: 'mediumDate' }}</dd></div>
+          </dl>
+          <a class="text-link" [routerLink]="['/workspaces', workspace.id]">Open workspace</a>
+        </article>
+      }
+    </div>
+  }
+</section>

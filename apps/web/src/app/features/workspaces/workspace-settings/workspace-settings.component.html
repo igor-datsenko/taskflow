@@ -1,0 +1,55 @@
+<section class="form-card" aria-labelledby="settings-title">
+  <a class="text-link" [routerLink]="['/workspaces', workspaceId]">Back to workspace</a>
+  <p class="eyebrow">Settings</p>
+  <h1 id="settings-title">Workspace settings</h1>
+
+  @if (isLoading()) {
+    <p class="muted">Loading workspace...</p>
+  } @else if (errorMessage() && !workspace()) {
+    <p class="form-error" role="alert">{{ errorMessage() }}</p>
+  } @else if (workspace()) {
+    @if (!canEdit) {
+      <div class="notice">You do not have permission to edit this workspace.</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <label>
+        Name
+        <input type="text" formControlName="name" [readonly]="!canEdit" />
+      </label>
+      @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+        <p class="field-error">Workspace name is required.</p>
+      }
+      @if (form.controls.name.touched && form.controls.name.hasError('minlength')) {
+        <p class="field-error">Workspace name must be at least 2 characters.</p>
+      }
+
+      <label>
+        Description
+        <textarea rows="4" formControlName="description" [readonly]="!canEdit"></textarea>
+      </label>
+
+      @if (errorMessage()) {
+        <p class="form-error" role="alert">{{ errorMessage() }}</p>
+      }
+      @if (successMessage()) {
+        <p class="success" role="status">{{ successMessage() }}</p>
+      }
+
+      @if (canEdit) {
+        <button type="submit" [disabled]="isSaving()">{{ isSaving() ? 'Saving...' : 'Save changes' }}</button>
+      }
+    </form>
+
+    @if (canDelete) {
+      <section class="danger-zone" aria-labelledby="delete-title">
+        <h2 id="delete-title">Delete workspace</h2>
+        <p class="muted">This permanently deletes the workspace. Type <strong>{{ workspace()?.name }}</strong> to confirm.</p>
+        <input type="text" [(ngModel)]="deleteConfirmation" [ngModelOptions]="{ standalone: true }" />
+        <button type="button" class="danger" (click)="deleteWorkspace()" [disabled]="isDeleting()">
+          {{ isDeleting() ? 'Deleting...' : 'Delete workspace' }}
+        </button>
+      </section>
+    }
+  }
+</section>

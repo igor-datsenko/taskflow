@@ -1,0 +1,64 @@
+<section class="page-card" aria-labelledby="members-title">
+  <a class="text-link" [routerLink]="['/workspaces', workspaceId]">Back to workspace</a>
+  <p class="eyebrow">Members</p>
+  <h1 id="members-title">Workspace members</h1>
+
+  @if (isLoading()) {
+    <p class="muted">Loading members...</p>
+  } @else {
+    @if (!canManageMembers) {
+      <div class="notice">You can view members, but you do not have permission to manage roles.</div>
+    }
+    @if (errorMessage()) {
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    }
+    @if (successMessage()) {
+      <p class="success" role="status">{{ successMessage() }}</p>
+    }
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Email</th>
+            <th>First name</th>
+            <th>Last name</th>
+            <th>Role</th>
+            <th>Joined</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (member of members(); track member.id) {
+            <tr>
+              <td>{{ member.email }}</td>
+              <td>{{ member.firstName || '-' }}</td>
+              <td>{{ member.lastName || '-' }}</td>
+              <td>
+                @if (canChangeMember(member)) {
+                  <select [ngModel]="member.role" (ngModelChange)="updateRole(member, $event)" [disabled]="busyMemberId() === member.id">
+                    @for (role of roles; track role) {
+                      <option [ngValue]="role">{{ role }}</option>
+                    }
+                  </select>
+                } @else {
+                  <strong>{{ member.role }}</strong>
+                }
+              </td>
+              <td>{{ member.createdAt | date: 'mediumDate' }}</td>
+              <td>
+                @if (canChangeMember(member)) {
+                  <button type="button" class="danger" (click)="removeMember(member)" [disabled]="busyMemberId() === member.id">
+                    Remove
+                  </button>
+                } @else {
+                  <span class="muted">-</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

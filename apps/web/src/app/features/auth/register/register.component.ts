@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthApiService } from '../../../core/api/auth-api.service';
 import { AuthStateService } from '../../../core/auth/auth-state.service';
@@ -19,6 +19,7 @@ export class RegisterComponent {
   private readonly authApi = inject(AuthApiService);
   private readonly authState = inject(AuthStateService);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   readonly form = this.formBuilder.nonNullable.group({
@@ -47,7 +48,7 @@ export class RegisterComponent {
     ).subscribe({
       next: (response) => {
         this.authState.setAuth(response);
-        void this.router.navigate(['/dashboard']);
+        void this.router.navigateByUrl(this.getReturnUrl());
       },
       error: (error: unknown) => {
         this.errorMessage = this.toErrorMessage(error);
@@ -85,5 +86,16 @@ export class RegisterComponent {
     }
 
     return 'Registration failed. Try again in a moment.';
+  }
+
+  private getReturnUrl(): string {
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+    const token = this.route.snapshot.queryParamMap.get('token');
+
+    if (returnUrl === '/invitations/accept' && token) {
+      return `${returnUrl}?token=${encodeURIComponent(token)}`;
+    }
+
+    return returnUrl && returnUrl.startsWith('/') ? returnUrl : '/workspaces';
   }
 }

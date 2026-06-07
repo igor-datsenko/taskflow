@@ -1,0 +1,18 @@
+<section class="status-card" aria-labelledby="accept-title">
+  <p class="eyebrow">Invitation</p>
+  <h1 id="accept-title">Accept workspace invitation</h1>
+
+  @if (isLoading()) {
+    <p class="muted">Accepting invitation...</p>
+  } @else if (errorMessage()) {
+    <div class="notice error" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <a class="button" routerLink="/workspaces">Back to workspaces</a>
+    </div>
+  } @else if (invitation) {
+    <div class="notice success">
+      <p>Invitation accepted for <strong>{{ invitation.email }}</strong>.</p>
+      <a class="button" routerLink="/workspaces">View workspaces</a>
+    </div>
+  }
+</section>

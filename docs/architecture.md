@@ -16,7 +16,7 @@ TaskFlow is planned as a modular monolith that can scale toward service extracti
 
 The API has a dedicated infrastructure layer under `apps/api/src/infrastructure`. The initial database infrastructure exposes a global `PrismaModule` and `PrismaService`, which owns Prisma Client lifecycle hooks for connecting on module init and disconnecting on module destroy.
 
-Prisma is configured in `apps/api/prisma/schema.prisma` with a PostgreSQL datasource. The schema currently contains only the minimal `User` placeholder and `UserRole` enum required for future authentication work.
+Prisma is configured in `apps/api/prisma/schema.prisma` with a PostgreSQL datasource. The schema contains users, workspace membership, and workspace invitation models.
 
 Configuration is centralized through `@nestjs/config`. Required environment variables are validated at startup so missing or invalid runtime configuration fails fast.
 
@@ -34,4 +34,50 @@ JWT access tokens use Passport JWT through a reusable `JwtAuthGuard` and `JwtStr
 
 The shared `CurrentUser` decorator reads the authenticated user from the request and keeps protected controllers free from raw request handling.
 
-This foundation intentionally avoids authorization policies, workspace logic, project logic, task logic, realtime features, and AI features.
+## Workspace Domain
+
+Workspaces are the first core business domain. A workspace groups future project and task data behind membership-based authorization.
+
+The persistence model contains:
+
+- `Workspace`: workspace identity, name, unique slug, optional description, creator, and timestamps.
+- `WorkspaceMember`: join model between `User` and `Workspace`, with a workspace-specific role.
+- `WorkspaceInvitation`: pending invite record with normalized email, role, unique token, expiration, optional acceptance timestamp, and inviter.
+
+Workspace slugs are generated from names and kept unique. Workspace membership is unique per `(workspaceId, userId)`. Active duplicate invitations for the same workspace/email are rejected in application logic because Prisma does not directly model PostgreSQL partial unique constraints.
+
+## Workspace Roles
+
+Workspace authorization uses the `WorkspaceRole` enum:
+
+- `OWNER`: full workspace control, including deletion.
+- `ADMIN`: workspace management without owner-only destructive authority.
+- `MEMBER`: can access workspace details and member lists.
+- `VIEWER`: can access workspace details and member lists.
+
+The creator of a workspace is automatically added as an `OWNER` member.
+
+## Membership Authorization
+
+Workspace endpoints are protected by JWT authentication and then enforce workspace membership rules in `WorkspacesService`.
+
+Authorization levels:
+
+- Member required: read workspace details and list members.
+- Owner or admin required: update workspace, change member roles, remove members, create invitations, and list invitations.
+- Owner required: delete workspace.
+
+Safety rules:
+
+- Admins cannot remove owners.
+- The last owner cannot be removed.
+- The last owner cannot be downgraded to another role.
+- Non-members receive forbidden access for existing workspaces.
+
+## Invitation Flow
+
+Owners and admins can create invitations for a normalized lowercase email address and a target workspace role. Invitation tokens are generated server-side, expire after seven days, and are returned in API responses for local development. Email delivery is intentionally not implemented yet.
+
+Accepting an invitation requires JWT authentication. The authenticated user's email must match the invitation email. A valid, unexpired, unaccepted invitation creates a `WorkspaceMember` record and marks the invitation as accepted.
+
+This foundation intentionally avoids project logic, board logic, task logic, email sending, realtime features, and AI features.
