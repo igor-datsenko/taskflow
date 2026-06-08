@@ -33,7 +33,6 @@ import {
   WorkspaceInvitationDto,
   WorkspaceListItemDto,
   WorkspaceMemberDto,
-  WorkspaceResponseDto,
 } from './dto/workspace-response.dto';
 
 @ApiBearerAuth()
@@ -45,12 +44,12 @@ export class WorkspacesController {
 
   @Post()
   @ApiTags('Workspaces')
-  @ApiCreatedResponse({ type: WorkspaceResponseDto })
+  @ApiCreatedResponse({ type: WorkspaceDetailDto })
   @ApiConflictResponse({ description: 'Workspace slug already exists.' })
   createWorkspace(
     @CurrentUserDecorator() currentUser: CurrentUser,
     @Body() body: CreateWorkspaceDto,
-  ): Promise<WorkspaceResponseDto> {
+  ): Promise<WorkspaceDetailDto> {
     return this.workspacesService.createWorkspace(currentUser, body);
   }
 
@@ -104,6 +103,7 @@ export class WorkspacesController {
   @Delete(':workspaceId')
   @ApiTags('Workspaces')
   @ApiOkResponse({ type: DeleteWorkspaceResponseDto })
+  @ApiConflictResponse({ description: 'Workspace has active projects.' })
   @ApiForbiddenResponse({ description: 'Workspace owner role required.' })
   @ApiNotFoundResponse({ description: 'Workspace not found.' })
   deleteWorkspace(

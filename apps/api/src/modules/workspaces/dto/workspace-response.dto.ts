@@ -27,6 +27,9 @@ export class WorkspaceResponseDto {
 export class WorkspaceListItemDto extends WorkspaceResponseDto {
   @ApiProperty({ example: 3 })
   membersCount!: number;
+
+  @ApiProperty({ example: 5 })
+  projectsCount!: number;
 }
 
 export class WorkspaceDetailDto extends WorkspaceListItemDto {}

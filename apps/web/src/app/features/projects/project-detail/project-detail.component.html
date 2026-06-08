@@ -1,0 +1,44 @@
+<section class="page-card" aria-labelledby="project-title">
+  <a class="text-link" [routerLink]="['/workspaces', workspaceId, 'projects']">Back to projects</a>
+
+  @if (isLoading()) {
+    <p class="muted">Loading project...</p>
+  } @else if (errorMessage()) {
+    <div class="notice error" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" (click)="loadProject()">Retry</button>
+    </div>
+  } @else if (project()) {
+    <div class="page-header">
+      <div>
+        <p class="eyebrow">{{ project()?.currentUserRole }}</p>
+        <h1 id="project-title">{{ project()?.name }}</h1>
+        <p class="muted">Key: {{ project()?.key }}</p>
+      </div>
+      @if (project()?.color || project()?.icon) {
+        <div class="project-mark" [style.background]="project()?.color || null">
+          {{ project()?.icon || project()?.key?.slice(0, 2) }}
+        </div>
+      }
+    </div>
+
+    <p class="description">{{ project()?.description || 'No description yet.' }}</p>
+
+    <dl class="facts">
+      <div><dt>Role</dt><dd>{{ project()?.currentUserRole }}</dd></div>
+      <div><dt>Members</dt><dd>{{ project()?.membersCount }}</dd></div>
+      <div><dt>Status</dt><dd>{{ project()?.isArchived ? 'Archived' : 'Active' }}</dd></div>
+      <div><dt>Updated</dt><dd>{{ project()?.updatedAt | date: 'mediumDate' }}</dd></div>
+    </dl>
+
+    <nav class="action-row" aria-label="Project sections">
+      <a class="button" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'members']">Members</a>
+      <a class="button secondary" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'settings']">Settings</a>
+    </nav>
+
+    <section class="placeholder">
+      <h2>Boards</h2>
+      <p>Boards will appear here in the next stage.</p>
+    </section>
+  }
+</section>

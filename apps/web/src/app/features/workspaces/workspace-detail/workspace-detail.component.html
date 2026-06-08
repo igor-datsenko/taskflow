@@ -21,11 +21,13 @@
 
     <dl class="facts">
       <div><dt>Members</dt><dd>{{ workspace.membersCount }}</dd></div>
+      <div><dt>Projects</dt><dd>{{ workspace.projectsCount }}</dd></div>
       <div><dt>Created</dt><dd>{{ workspace.createdAt | date: 'mediumDate' }}</dd></div>
       <div><dt>Updated</dt><dd>{{ workspace.updatedAt | date: 'mediumDate' }}</dd></div>
     </dl>
 
     <nav class="action-row" aria-label="Workspace sections">
+      <a class="button" [routerLink]="['/workspaces', workspace.id, 'projects']">Projects</a>
       <a class="button" [routerLink]="['/workspaces', workspace.id, 'members']">Members</a>
       <a class="button" [routerLink]="['/workspaces', workspace.id, 'invitations']">Invitations</a>
       <a class="button secondary" [routerLink]="['/workspaces', workspace.id, 'settings']">Settings</a>
@@ -33,7 +35,13 @@
 
     <section class="placeholder">
       <h2>Projects</h2>
-      <p>Projects will appear here in the next stage.</p>
+      <p>Projects organize future boards, tasks, comments, attachments, and activity logs inside this workspace.</p>
+      <div class="action-row">
+        <a class="button secondary" [routerLink]="['/workspaces', workspace.id, 'projects']">View projects</a>
+        @if (canCreateProject) {
+          <a class="button" [routerLink]="['/workspaces', workspace.id, 'projects', 'new']">Create project</a>
+        }
+      </div>
     </section>
   }
 </section>

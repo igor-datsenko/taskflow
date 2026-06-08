@@ -6,6 +6,13 @@
       @if (isAuthenticated()) {
         <a routerLink="/dashboard">Dashboard</a>
         <a routerLink="/workspaces">Workspaces</a>
+        @if (currentWorkspaceId()) {
+          <a [routerLink]="['/workspaces', currentWorkspaceId()]">Current workspace</a>
+          <a [routerLink]="['/workspaces', currentWorkspaceId(), 'projects']">Projects</a>
+        }
+        @if (currentWorkspaceId() && currentProjectId()) {
+          <a [routerLink]="['/workspaces', currentWorkspaceId(), 'projects', currentProjectId()]">Current project</a>
+        }
       }
 
     </nav>

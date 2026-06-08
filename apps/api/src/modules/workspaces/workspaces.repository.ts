@@ -13,14 +13,15 @@ type WorkspaceMemberWithUser = WorkspaceMember & {
   };
 };
 
-type WorkspaceWithMembersCount = Workspace & {
+type WorkspaceWithCounts = Workspace & {
   _count: {
     members: number;
+    projects: number;
   };
 };
 
 type WorkspaceMemberWithWorkspace = WorkspaceMember & {
-  workspace: WorkspaceWithMembersCount;
+  workspace: WorkspaceWithCounts;
 };
 
 @Injectable()
@@ -92,7 +93,7 @@ export class WorkspacesRepository {
         workspace: {
           include: {
             _count: {
-              select: { members: true },
+              select: { members: true, projects: true },
             },
           },
         },
@@ -107,7 +108,7 @@ export class WorkspacesRepository {
         workspace: {
           include: {
             _count: {
-              select: { members: true },
+              select: { members: true, projects: true },
             },
           },
         },
@@ -121,13 +122,13 @@ export class WorkspacesRepository {
   updateWorkspace(
     workspaceId: string,
     data: Prisma.WorkspaceUpdateInput,
-  ): Promise<WorkspaceWithMembersCount> {
+  ): Promise<WorkspaceWithCounts> {
     return this.prisma.workspace.update({
       where: { id: workspaceId },
       data,
       include: {
         _count: {
-          select: { members: true },
+          select: { members: true, projects: true },
         },
       },
     });
@@ -136,6 +137,15 @@ export class WorkspacesRepository {
   deleteWorkspace(workspaceId: string): Promise<Workspace> {
     return this.prisma.workspace.delete({
       where: { id: workspaceId },
+    });
+  }
+
+  countActiveProjects(workspaceId: string): Promise<number> {
+    return this.prisma.project.count({
+      where: {
+        workspaceId,
+        isArchived: false,
+      },
     });
   }
 
@@ -196,8 +206,23 @@ export class WorkspacesRepository {
   }
 
   deleteMember(memberId: string): Promise<WorkspaceMember> {
-    return this.prisma.workspaceMember.delete({
-      where: { id: memberId },
+    return this.prisma.$transaction(async (transaction) => {
+      const member = await transaction.workspaceMember.findUniqueOrThrow({
+        where: { id: memberId },
+      });
+
+      await transaction.projectMember.deleteMany({
+        where: {
+          userId: member.userId,
+          project: {
+            workspaceId: member.workspaceId,
+          },
+        },
+      });
+
+      return transaction.workspaceMember.delete({
+        where: { id: memberId },
+      });
     });
   }
 
@@ -275,4 +300,4 @@ export class WorkspacesRepository {
   }
 }
 
-export type { WorkspaceMemberWithUser, WorkspaceMemberWithWorkspace, WorkspaceWithMembersCount };
+export type { WorkspaceMemberWithUser, WorkspaceMemberWithWorkspace, WorkspaceWithCounts };

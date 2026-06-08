@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import {Component, inject, OnInit, signal} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import type { OnInit } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -100,14 +101,15 @@ export class WorkspaceSettingsComponent implements  OnInit {
   deleteWorkspace(): void {
     this.errorMessage.set('');
 
-    if (!this.workspace() || !this.canDelete || this.deleteConfirmation !== this.workspace()?.name) {
+    const workspace = this.workspace();
+
+    if (!workspace || !this.canDelete || this.deleteConfirmation !== workspace.name) {
       this.errorMessage.set('Type the workspace name to confirm deletion.');
       return;
     }
 
     this.isDeleting.set(true);
-    // @ts-ignore
-    this.workspacesApi.deleteWorkspace(this.workspace().id).pipe(
+    this.workspacesApi.deleteWorkspace(workspace.id).pipe(
       finalize(() => {
         this.isDeleting.set(false);
       }),

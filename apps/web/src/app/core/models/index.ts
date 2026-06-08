@@ -19,3 +19,15 @@ export type {
   WorkspaceRole,
   WorkspaceSummary,
 } from './workspace.models';
+
+export type {
+  AddProjectMemberRequest,
+  CreateProjectRequest,
+  CreatedProject,
+  Project,
+  ProjectMember,
+  ProjectRole,
+  ProjectSummary,
+  UpdateProjectMemberRequest,
+  UpdateProjectRequest,
+} from './project.models';

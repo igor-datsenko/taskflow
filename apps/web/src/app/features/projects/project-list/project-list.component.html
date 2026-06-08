@@ -1,0 +1,50 @@
+<section class="page-card" aria-labelledby="projects-title">
+  <a class="text-link" [routerLink]="['/workspaces', workspaceId]">Back to workspace</a>
+
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Projects</p>
+      <h1 id="projects-title">{{ workspace()?.name || 'Workspace projects' }}</h1>
+    </div>
+    @if (workspace() && canCreateProject) {
+      <a class="button" [routerLink]="['/workspaces', workspaceId, 'projects', 'new']">Create project</a>
+    }
+  </div>
+
+  @if (isLoading()) {
+    <p class="muted">Loading projects...</p>
+  } @else if (errorMessage()) {
+    <div class="notice error" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" (click)="load()">Retry</button>
+    </div>
+  } @else if (projects().length === 0) {
+    <section class="empty-state">
+      <p>No projects yet. Create your first project.</p>
+      @if (canCreateProject) {
+        <a class="button" [routerLink]="['/workspaces', workspaceId, 'projects', 'new']">Create project</a>
+      }
+    </section>
+  } @else {
+    <div class="project-grid">
+      @for (project of projects(); track project.id) {
+        <article class="project-card" [class.archived]="project.isArchived">
+          <div>
+            <p class="project-key">{{ project.key }}</p>
+            <h2>{{ project.name }}</h2>
+            <p class="muted">{{ project.description || 'No description yet.' }}</p>
+          </div>
+
+          <dl class="facts">
+            <div><dt>Role</dt><dd>{{ project.currentUserRole }}</dd></div>
+            <div><dt>Members</dt><dd>{{ project.membersCount }}</dd></div>
+            <div><dt>Status</dt><dd>{{ project.isArchived ? 'Archived' : 'Active' }}</dd></div>
+            <div><dt>Created</dt><dd>{{ project.createdAt | date: 'mediumDate' }}</dd></div>
+          </dl>
+
+          <a class="text-link" [routerLink]="['/workspaces', workspaceId, 'projects', project.id]">Open project</a>
+        </article>
+      }
+    </div>
+  }
+</section>

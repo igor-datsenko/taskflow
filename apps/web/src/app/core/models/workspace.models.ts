@@ -7,6 +7,7 @@ export interface Workspace {
   description: string | null;
   currentUserRole: WorkspaceRole;
   membersCount: number;
+  projectsCount: number;
   createdAt: string;
   updatedAt: string;
 }

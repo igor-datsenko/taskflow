@@ -5,6 +5,11 @@ import { invitationAcceptGuard } from './core/guards/invitation-accept.guard';
 import { LoginComponent } from './features/auth/login/login.component';
 import { RegisterComponent } from './features/auth/register/register.component';
 import { DashboardComponent } from './features/dashboard/dashboard.component';
+import { ProjectCreateComponent } from './features/projects/project-create/project-create.component';
+import { ProjectDetailComponent } from './features/projects/project-detail/project-detail.component';
+import { ProjectListComponent } from './features/projects/project-list/project-list.component';
+import { ProjectMembersComponent } from './features/projects/project-members/project-members.component';
+import { ProjectSettingsComponent } from './features/projects/project-settings/project-settings.component';
 import { InvitationAcceptComponent } from './features/workspaces/invitation-accept/invitation-accept.component';
 import { WorkspaceCreateComponent } from './features/workspaces/workspace-create/workspace-create.component';
 import { WorkspaceDetailComponent } from './features/workspaces/workspace-detail/workspace-detail.component';
@@ -49,9 +54,29 @@ export const routes: Routes = [
         component: WorkspaceCreateComponent,
       },
       {
-        path: 'workspaces/:workspaceId',
+        path: 'workspaces/:workspaceId/projects',
         canActivate: [authGuard],
-        component: WorkspaceDetailComponent,
+        component: ProjectListComponent,
+      },
+      {
+        path: 'workspaces/:workspaceId/projects/new',
+        canActivate: [authGuard],
+        component: ProjectCreateComponent,
+      },
+      {
+        path: 'workspaces/:workspaceId/projects/:projectId/settings',
+        canActivate: [authGuard],
+        component: ProjectSettingsComponent,
+      },
+      {
+        path: 'workspaces/:workspaceId/projects/:projectId/members',
+        canActivate: [authGuard],
+        component: ProjectMembersComponent,
+      },
+      {
+        path: 'workspaces/:workspaceId/projects/:projectId',
+        canActivate: [authGuard],
+        component: ProjectDetailComponent,
       },
       {
         path: 'workspaces/:workspaceId/settings',
@@ -67,6 +92,11 @@ export const routes: Routes = [
         path: 'workspaces/:workspaceId/invitations',
         canActivate: [authGuard],
         component: WorkspaceInvitationsComponent,
+      },
+      {
+        path: 'workspaces/:workspaceId',
+        canActivate: [authGuard],
+        component: WorkspaceDetailComponent,
       },
       {
         path: 'invitations/accept',

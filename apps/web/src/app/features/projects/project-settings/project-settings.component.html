@@ -1,0 +1,71 @@
+<section class="form-card" aria-labelledby="project-settings-title">
+  <a class="text-link" [routerLink]="['/workspaces', workspaceId, 'projects', projectId]">Back to project</a>
+  <p class="eyebrow">Settings</p>
+  <h1 id="project-settings-title">Project settings</h1>
+
+  @if (isLoading()) {
+    <p class="muted">Loading project...</p>
+  } @else if (errorMessage() && !project()) {
+    <p class="form-error" role="alert">{{ errorMessage() }}</p>
+  } @else if (project()) {
+    @if (!canEdit) {
+      <div class="notice">You do not have permission to edit this project.</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <label>
+        Key
+        <input type="text" [value]="project()?.key" readonly />
+      </label>
+
+      <label>
+        Name
+        <input type="text" formControlName="name" [readonly]="!canEdit" />
+      </label>
+      @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+        <p class="field-error">Project name is required.</p>
+      }
+      @if (form.controls.name.touched && form.controls.name.hasError('minlength')) {
+        <p class="field-error">Project name must be at least 2 characters.</p>
+      }
+
+      <label>
+        Description
+        <textarea rows="4" formControlName="description" [readonly]="!canEdit"></textarea>
+      </label>
+
+      <div class="inline-fields">
+        <label>
+          Color
+          <input type="text" formControlName="color" [readonly]="!canEdit" />
+        </label>
+        <label>
+          Icon
+          <input type="text" formControlName="icon" [readonly]="!canEdit" />
+        </label>
+      </div>
+
+      @if (errorMessage()) {
+        <p class="form-error" role="alert">{{ errorMessage() }}</p>
+      }
+      @if (successMessage()) {
+        <p class="success" role="status">{{ successMessage() }}</p>
+      }
+
+      @if (canEdit) {
+        <button type="submit" [disabled]="isSaving()">{{ isSaving() ? 'Saving...' : 'Save changes' }}</button>
+      }
+    </form>
+
+    @if (canArchive) {
+      <section class="danger-zone" aria-labelledby="archive-title">
+        <h2 id="archive-title">Archive project</h2>
+        <p class="muted">This hides the project from active work. Type <strong>{{ project()?.key }}</strong> to confirm.</p>
+        <input type="text" [(ngModel)]="archiveConfirmation" [ngModelOptions]="{ standalone: true }" />
+        <button type="button" class="danger" (click)="archiveProject()" [disabled]="isArchiving()">
+          {{ isArchiving() ? 'Archiving...' : 'Archive project' }}
+        </button>
+      </section>
+    }
+  }
+</section>

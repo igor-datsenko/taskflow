@@ -12,6 +12,7 @@ const updatedAt = new Date('2026-06-06T11:15:00.000Z');
 type MockWorkspacesRepository = Pick<
   WorkspacesRepository,
   | 'acceptInvitation'
+  | 'countActiveProjects'
   | 'countOwners'
   | 'createInvitation'
   | 'createWithOwner'
@@ -35,6 +36,7 @@ type MockWorkspacesRepository = Pick<
 function createRepositoryMock(): jest.Mocked<MockWorkspacesRepository> {
   return {
     acceptInvitation: jest.fn(),
+    countActiveProjects: jest.fn(),
     countOwners: jest.fn(),
     createInvitation: jest.fn(),
     createWithOwner: jest.fn(),
@@ -97,6 +99,7 @@ function createMembershipWithWorkspace(
     ...createWorkspace(),
     _count: {
       members: 1,
+      projects: 2,
     },
   };
 
@@ -147,6 +150,8 @@ describe('WorkspacesService', () => {
       createdById: 'user-1',
     });
     expect(result.currentUserRole).toBe('OWNER');
+    expect(result.membersCount).toBe(1);
+    expect(result.projectsCount).toBe(0);
   });
 
   it('lists only workspaces for the current user', async () => {
@@ -161,6 +166,7 @@ describe('WorkspacesService', () => {
     expect(repository.listForUser).toHaveBeenCalledWith('user-1');
     expect(result).toHaveLength(1);
     expect(result[0]?.id).toBe('workspace-1');
+    expect(result[0]?.projectsCount).toBe(2);
   });
 
   it('rejects workspace access for non-members', async () => {
@@ -173,6 +179,23 @@ describe('WorkspacesService', () => {
     await expect(service.getWorkspace(createCurrentUser(), 'workspace-1')).rejects.toBeInstanceOf(
       ForbiddenException,
     );
+  });
+
+  it('rejects deleting a workspace with active projects', async () => {
+    const repository = createRepositoryMock();
+    const service = new WorkspacesService(repository as unknown as WorkspacesRepository);
+
+    repository.findWorkspaceById.mockResolvedValue(createWorkspace());
+    repository.findMembershipWithWorkspace.mockResolvedValue(
+      createMembershipWithWorkspace({ role: 'OWNER' }),
+    );
+    repository.countActiveProjects.mockResolvedValue(1);
+
+    await expect(
+      service.deleteWorkspace(createCurrentUser(), 'workspace-1'),
+    ).rejects.toBeInstanceOf(ConflictException);
+
+    expect(repository.deleteWorkspace).not.toHaveBeenCalled();
   });
 
   it('rejects admin removing an owner', async () => {

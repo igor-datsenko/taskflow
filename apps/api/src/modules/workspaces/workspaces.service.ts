@@ -36,7 +36,7 @@ export class WorkspacesService {
   async createWorkspace(
     currentUser: CurrentUser,
     input: CreateWorkspaceDto,
-  ): Promise<WorkspaceResponseDto> {
+  ): Promise<WorkspaceDetailDto> {
     const name = input.name.trim();
     const slug = await this.generateUniqueSlug(name);
 
@@ -48,7 +48,11 @@ export class WorkspacesService {
         createdById: currentUser.id,
       });
 
-      return this.toWorkspaceResponse(result.workspace, result.member.role);
+      return {
+        ...this.toWorkspaceBase(result.workspace, result.member.role),
+        membersCount: 1,
+        projectsCount: 0,
+      };
     } catch (error: unknown) {
       this.throwConflictForUniqueError(error, 'Workspace already exists');
       throw error;
@@ -97,6 +101,7 @@ export class WorkspacesService {
       return {
         ...this.toWorkspaceBase(workspace, membership.role),
         membersCount: workspace._count.members,
+        projectsCount: workspace._count.projects,
       };
     } catch (error: unknown) {
       this.throwConflictForUniqueError(error, 'Workspace slug already exists');
@@ -106,6 +111,12 @@ export class WorkspacesService {
 
   async deleteWorkspace(currentUser: CurrentUser, workspaceId: string): Promise<{ success: true }> {
     await this.requireOwner(currentUser.id, workspaceId);
+    const activeProjectsCount = await this.workspacesRepository.countActiveProjects(workspaceId);
+
+    if (activeProjectsCount > 0) {
+      throw new ConflictException('Workspace cannot be deleted while it has active projects');
+    }
+
     await this.workspacesRepository.deleteWorkspace(workspaceId);
 
     return { success: true };
@@ -364,10 +375,6 @@ export class WorkspacesService {
     throw new ConflictException('Could not generate unique invitation token');
   }
 
-  private toWorkspaceResponse(workspace: Workspace, currentUserRole: WorkspaceRole): WorkspaceResponseDto {
-    return this.toWorkspaceBase(workspace, currentUserRole);
-  }
-
   private toWorkspaceBase(
     workspace: Workspace,
     currentUserRole: WorkspaceRole,
@@ -391,6 +398,7 @@ export class WorkspacesService {
     return {
       ...this.toWorkspaceBase(membership.workspace, membership.role),
       membersCount: membership.workspace._count.members,
+      projectsCount: membership.workspace._count.projects,
     };
   }
 

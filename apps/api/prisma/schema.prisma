@@ -19,6 +19,8 @@ model User {
   createdWorkspaces             Workspace[]           @relation("WorkspaceCreator")
   workspaceMemberships          WorkspaceMember[]
   createdWorkspaceInvitations   WorkspaceInvitation[] @relation("WorkspaceInvitationInviter")
+  createdProjects               Project[]             @relation("ProjectCreator")
+  projectMemberships            ProjectMember[]
 }
 
 model Workspace {
@@ -32,6 +34,7 @@ model Workspace {
   createdBy   User                  @relation("WorkspaceCreator", fields: [createdById], references: [id], onDelete: Restrict)
   members     WorkspaceMember[]
   invitations WorkspaceInvitation[]
+  projects    Project[]
 }
 
 model WorkspaceMember {
@@ -66,6 +69,41 @@ model WorkspaceInvitation {
   @@index([invitedById])
 }
 
+model Project {
+  id          String          @id @default(uuid())
+  workspaceId String
+  name        String
+  key         String
+  description String?
+  color       String?
+  icon        String?
+  isArchived  Boolean         @default(false)
+  createdById String
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  workspace   Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy   User            @relation("ProjectCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  members     ProjectMember[]
+
+  @@unique([workspaceId, key])
+  @@index([workspaceId])
+  @@index([createdById])
+}
+
+model ProjectMember {
+  id        String      @id @default(uuid())
+  projectId String
+  userId    String
+  role      ProjectRole
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
 enum UserRole {
   OWNER
   ADMIN
@@ -77,5 +115,11 @@ enum WorkspaceRole {
   OWNER
   ADMIN
   MEMBER
+  VIEWER
+}
+
+enum ProjectRole {
+  OWNER
+  EDITOR
   VIEWER
 }

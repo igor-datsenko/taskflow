@@ -16,7 +16,7 @@ TaskFlow is planned as a modular monolith that can scale toward service extracti
 
 The API has a dedicated infrastructure layer under `apps/api/src/infrastructure`. The initial database infrastructure exposes a global `PrismaModule` and `PrismaService`, which owns Prisma Client lifecycle hooks for connecting on module init and disconnecting on module destroy.
 
-Prisma is configured in `apps/api/prisma/schema.prisma` with a PostgreSQL datasource. The schema contains users, workspace membership, and workspace invitation models.
+Prisma is configured in `apps/api/prisma/schema.prisma` with a PostgreSQL datasource. The schema contains users, workspace membership, workspace invitation, project, and project membership models.
 
 Configuration is centralized through `@nestjs/config`. Required environment variables are validated at startup so missing or invalid runtime configuration fails fast.
 
@@ -36,13 +36,23 @@ The shared `CurrentUser` decorator reads the authenticated user from the request
 
 ## Workspace Domain
 
-Workspaces are the first core business domain. A workspace groups future project and task data behind membership-based authorization.
+Workspaces are the first core business domain. A workspace groups project and future task data behind membership-based authorization.
 
 The persistence model contains:
 
 - `Workspace`: workspace identity, name, unique slug, optional description, creator, and timestamps.
 - `WorkspaceMember`: join model between `User` and `Workspace`, with a workspace-specific role.
 - `WorkspaceInvitation`: pending invite record with normalized email, role, unique token, expiration, optional acceptance timestamp, and inviter.
+- `Project`: workspace-scoped project identity, immutable key, optional presentation metadata, archived state, creator, and timestamps.
+- `ProjectMember`: join model between `User` and `Project`, with a project-specific role.
+
+The core hierarchy is:
+
+```text
+Workspace
+└── Projects
+    └── ProjectMembers
+```
 
 Workspace slugs are generated from names and kept unique. Workspace membership is unique per `(workspaceId, userId)`. Active duplicate invitations for the same workspace/email are rejected in application logic because Prisma does not directly model PostgreSQL partial unique constraints.
 
@@ -80,4 +90,33 @@ Owners and admins can create invitations for a normalized lowercase email addres
 
 Accepting an invitation requires JWT authentication. The authenticated user's email must match the invitation email. A valid, unexpired, unaccepted invitation creates a `WorkspaceMember` record and marks the invitation as accepted.
 
-This foundation intentionally avoids project logic, board logic, task logic, email sending, realtime features, and AI features.
+## Project Domain
+
+Projects are containers inside workspaces for future boards, tasks, comments, attachments, and activity logs. Project keys are unique inside a workspace and immutable after creation.
+
+Project membership is separate from workspace membership:
+
+- A workspace member is not automatically a member of every project.
+- A project member must already be a workspace member.
+- Listing projects returns only projects where the current user has a `ProjectMember` record.
+- Creating a project automatically adds the creator as project `OWNER`.
+
+## Project Roles
+
+Project authorization uses the `ProjectRole` enum:
+
+- `OWNER`: full project control, including archiving and owner-only member role changes.
+- `EDITOR`: can update project metadata and manage project membership, except owner-only role changes.
+- `VIEWER`: can read project details and member lists.
+
+`WorkspaceRole` and `ProjectRole` model different scopes. `WorkspaceRole` controls workspace-level actions such as workspace updates, invitations, and whether a user can create projects. `ProjectRole` controls access inside a single project after the project membership has been granted.
+
+Safety rules:
+
+- Workspace `VIEWER` users cannot create projects.
+- Project `VIEWER` users have read-only project access.
+- Only project `OWNER` users can archive projects.
+- The last project owner cannot be removed.
+- The last project owner cannot be downgraded.
+
+This foundation intentionally avoids board logic, task logic, comments, attachments, email sending, realtime features, and AI features.

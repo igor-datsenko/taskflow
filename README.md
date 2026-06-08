@@ -2,7 +2,7 @@
 
 TaskFlow is a collaborative project and task management platform inspired by Trello, Jira, and Linear.
 
-This repository contains the initial monorepo foundation plus authentication infrastructure for future business modules. Workspaces, projects, tasks, realtime features, and AI features are intentionally not implemented yet.
+This repository contains the monorepo foundation, authentication infrastructure, workspace management, and project management inside workspaces. Boards, tasks, realtime features, and AI features are intentionally not implemented yet.
 
 ## Technology Stack
 
@@ -290,6 +290,68 @@ Permissions:
 - Admins cannot remove owners.
 - The last owner cannot be removed or downgraded.
 
+## Projects API
+
+Project endpoints require a JWT access token and live inside a workspace:
+
+```text
+Authorization: Bearer ACCESS_TOKEN
+```
+
+Create a project:
+
+```bash
+curl -X POST http://localhost:3000/api/workspaces/WORKSPACE_ID/projects \
+  -H "Authorization: Bearer ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "TaskFlow Platform",
+    "key": "TASKFLOW",
+    "description": "Main platform development"
+  }'
+```
+
+Project endpoints:
+
+```text
+POST   /api/workspaces/:workspaceId/projects
+GET    /api/workspaces/:workspaceId/projects
+GET    /api/workspaces/:workspaceId/projects/:projectId
+PATCH  /api/workspaces/:workspaceId/projects/:projectId
+DELETE /api/workspaces/:workspaceId/projects/:projectId
+```
+
+Project member endpoints:
+
+```text
+GET    /api/workspaces/:workspaceId/projects/:projectId/members
+POST   /api/workspaces/:workspaceId/projects/:projectId/members
+PATCH  /api/workspaces/:workspaceId/projects/:projectId/members/:memberId
+DELETE /api/workspaces/:workspaceId/projects/:projectId/members/:memberId
+```
+
+Project keys are immutable after creation, must be uppercase, and are unique inside a workspace. Examples: `TASKFLOW`, `CRM`, `MOBILE`.
+
+Project roles:
+
+```text
+OWNER
+EDITOR
+VIEWER
+```
+
+Project permissions:
+
+- Workspace `OWNER`, `ADMIN`, and `MEMBER` users can create projects.
+- Workspace `VIEWER` users cannot create projects.
+- Creating a project automatically adds the creator as project `OWNER`.
+- Project `VIEWER` users have read-only project access.
+- Project `EDITOR` users can update project metadata and manage project members.
+- Project `OWNER` users have full project access, including archiving and owner-only member role changes.
+- Only users who are already workspace members can be added to a project.
+- The last project owner cannot be removed or downgraded.
+- `DELETE /projects/:projectId` archives the project by setting `isArchived = true`.
+
 ## Frontend Authentication Flow
 
 The Angular app has authentication routes at:
@@ -332,6 +394,11 @@ http://localhost:4200/workspaces/:workspaceId
 http://localhost:4200/workspaces/:workspaceId/settings
 http://localhost:4200/workspaces/:workspaceId/members
 http://localhost:4200/workspaces/:workspaceId/invitations
+http://localhost:4200/workspaces/:workspaceId/projects
+http://localhost:4200/workspaces/:workspaceId/projects/new
+http://localhost:4200/workspaces/:workspaceId/projects/:projectId
+http://localhost:4200/workspaces/:workspaceId/projects/:projectId/settings
+http://localhost:4200/workspaces/:workspaceId/projects/:projectId/members
 http://localhost:4200/invitations/accept?token=INVITATION_TOKEN
 ```
 
@@ -339,10 +406,45 @@ Frontend workspace behavior:
 
 - `/workspaces` lists only workspaces where the current user is a member.
 - `/workspaces/new` creates a workspace and redirects to its detail page.
-- Workspace detail pages show workspace metadata and a placeholder for future projects.
+- Workspace detail pages show workspace metadata and links to the workspace project list.
 - Settings allow `OWNER` and `ADMIN` users to edit workspace name and description.
 - Only `OWNER` users see the delete workspace action.
 - Members and invitations pages hide management controls when the current user lacks permission, but backend permissions remain authoritative.
+
+Frontend project behavior:
+
+- `/workspaces/:workspaceId/projects` lists only projects where the current user is a project member.
+- `/workspaces/:workspaceId/projects/new` creates a project and redirects to its detail page.
+- Project keys are uppercase, immutable, and unique inside a workspace.
+- Project detail pages show metadata, project role, member count, and a placeholder for future boards.
+- Project settings allow `OWNER` and `EDITOR` users to edit metadata.
+- Only project `OWNER` users see the archive action.
+- Project members pages allow `OWNER` and `EDITOR` users to add workspace members to a project.
+- Only project `OWNER` users can change project member roles or remove project members.
+- Project `VIEWER` users see read-only project and member screens.
+
+Project roles are scoped to a single project:
+
+```text
+OWNER  - full project access, including archive and member role changes
+EDITOR - edit project metadata and add project members
+VIEWER - read-only project access
+```
+
+Local project testing flow:
+
+```text
+1. Register or log in.
+2. Create or open a workspace.
+3. Open /workspaces/:workspaceId/projects.
+4. Create a project with a key such as TASKFLOW.
+5. Open the project detail page.
+6. Edit project metadata from Settings as OWNER or EDITOR.
+7. Add existing workspace members from Members.
+8. Assign OWNER, EDITOR, or VIEWER project roles.
+9. Confirm VIEWER users see read-only project UI.
+10. Archive the project from Settings as OWNER.
+```
 
 Local invitation accept flow:
 

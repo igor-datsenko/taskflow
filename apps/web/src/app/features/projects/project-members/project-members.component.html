@@ -1,0 +1,90 @@
+<section class="page-card" aria-labelledby="project-members-title">
+  <a class="text-link" [routerLink]="['/workspaces', workspaceId, 'projects', projectId]">Back to project</a>
+  <p class="eyebrow">Members</p>
+  <h1 id="project-members-title">Project members</h1>
+
+  @if (isLoading()) {
+    <p class="muted">Loading project members...</p>
+  } @else {
+    @if (!canAddMembers) {
+      <div class="notice">You can view project members, but you do not have permission to manage them.</div>
+    }
+
+    @if (canAddMembers) {
+      <form class="add-member" (ngSubmit)="addMember()">
+        <label>
+          Workspace member
+          <select [(ngModel)]="selectedUserId" name="selectedUserId" [disabled]="availableWorkspaceMembers().length === 0">
+            @for (member of availableWorkspaceMembers(); track member.id) {
+              <option [ngValue]="member.userId">{{ member.email }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Role
+          <select [(ngModel)]="selectedRole" name="selectedRole">
+            @for (role of roles; track role) {
+              <option [ngValue]="role">{{ role }}</option>
+            }
+          </select>
+        </label>
+        <button type="submit" [disabled]="isAdding() || !selectedUserId">
+          {{ isAdding() ? 'Adding...' : 'Add member' }}
+        </button>
+        @if (availableWorkspaceMembers().length === 0) {
+          <p class="muted">All workspace members are already in this project.</p>
+        }
+      </form>
+    }
+
+    @if (errorMessage()) {
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    }
+    @if (successMessage()) {
+      <p class="success" role="status">{{ successMessage() }}</p>
+    }
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Email</th>
+            <th>First name</th>
+            <th>Last name</th>
+            <th>Role</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (member of members(); track member.id) {
+            <tr>
+              <td>{{ member.email }}</td>
+              <td>{{ member.firstName || '-' }}</td>
+              <td>{{ member.lastName || '-' }}</td>
+              <td>
+                @if (canManageRoles) {
+                  <select [ngModel]="member.role" (ngModelChange)="updateRole(member, $event)" [disabled]="busyMemberId() === member.id">
+                    @for (role of roles; track role) {
+                      <option [ngValue]="role" [disabled]="!canChangeRole(member, role)">{{ role }}</option>
+                    }
+                  </select>
+                } @else {
+                  <strong>{{ member.role }}</strong>
+                }
+              </td>
+              <td>
+                @if (canRemoveMember(member)) {
+                  <button type="button" class="danger" (click)="removeMember(member)" [disabled]="busyMemberId() === member.id">
+                    Remove
+                  </button>
+                } @else {
+                  <span class="muted">-</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

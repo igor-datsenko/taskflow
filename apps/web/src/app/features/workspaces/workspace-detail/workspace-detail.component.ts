@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import {Component, inject, OnInit, signal} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import type { OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WorkspacesApiService } from '../../../core/api/workspaces-api.service';
 import type { Workspace } from '../../../core/models';
@@ -18,15 +19,18 @@ export class WorkspaceDetailComponent implements OnInit {
 
   workspace: Workspace | null = null;
   workspaceId = this.route.snapshot.paramMap.get('workspaceId') ?? '';
-  isLoading =  signal(false);
+  isLoading = signal(false);
   errorMessage = signal('');
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.loadWorkspace();
   }
 
+  get canCreateProject(): boolean {
+    return this.workspace?.currentUserRole !== 'VIEWER';
+  }
+
   loadWorkspace(): void {
-    console.log('start loading workspace');
     this.isLoading.set(true);
     this.errorMessage.set('');
 
@@ -34,12 +38,10 @@ export class WorkspaceDetailComponent implements OnInit {
       next: (workspace) => {
         this.workspace = workspace;
         this.isLoading.set(false);
-        console.log('workspace loaded', this.isLoading());
       },
       error: (error: unknown) => {
         this.errorMessage.set(this.toErrorMessage(error));
         this.isLoading.set(false);
-        console.log('error loading workspace', this.isLoading());
       },
     });
   }

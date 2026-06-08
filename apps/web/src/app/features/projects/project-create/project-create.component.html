@@ -1,0 +1,56 @@
+<section class="form-card" aria-labelledby="create-project-title">
+  <a class="text-link" [routerLink]="['/workspaces', workspaceId, 'projects']">Back to projects</a>
+  <p class="eyebrow">New project</p>
+  <h1 id="create-project-title">Create a project</h1>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label>
+      Name
+      <input type="text" formControlName="name" autocomplete="off" />
+    </label>
+    @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+      <p class="field-error">Project name is required.</p>
+    }
+    @if (form.controls.name.touched && form.controls.name.hasError('minlength')) {
+      <p class="field-error">Project name must be at least 2 characters.</p>
+    }
+
+    <label>
+      Key
+      <input type="text" formControlName="key" maxlength="15" autocomplete="off" (input)="normalizeKey()" />
+    </label>
+    @if (form.controls.key.touched && form.controls.key.hasError('required')) {
+      <p class="field-error">Project key is required.</p>
+    }
+    @if (form.controls.key.touched && form.controls.key.hasError('maxlength')) {
+      <p class="field-error">Project key must be 15 characters or fewer.</p>
+    }
+    @if (form.controls.key.touched && form.controls.key.hasError('pattern')) {
+      <p class="field-error">Use only uppercase letters, numbers, and underscores.</p>
+    }
+
+    <label>
+      Description
+      <textarea rows="4" formControlName="description"></textarea>
+    </label>
+
+    <div class="inline-fields">
+      <label>
+        Color
+        <input type="text" formControlName="color" placeholder="#2563eb" />
+      </label>
+      <label>
+        Icon
+        <input type="text" formControlName="icon" placeholder="rocket" />
+      </label>
+    </div>
+
+    @if (errorMessage()) {
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <button type="submit" [disabled]="isSubmitting()">
+      {{ isSubmitting() ? 'Creating...' : 'Create project' }}
+    </button>
+  </form>
+</section>

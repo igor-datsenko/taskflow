@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
-import { EMPTY, catchError, finalize } from 'rxjs';
+import { Component, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { EMPTY, catchError, filter, finalize } from 'rxjs';
 import { AuthApiService } from '../../core/api/auth-api.service';
 import { AuthStateService } from '../../core/auth/auth-state.service';
 
@@ -19,7 +19,18 @@ export class AppShellComponent {
 
   readonly currentUser = this.authState.currentUser;
   readonly isAuthenticated = this.authState.isAuthenticated;
+  readonly currentWorkspaceId = signal<string | null>(null);
+  readonly currentProjectId = signal<string | null>(null);
   isLoggingOut = false;
+
+  constructor() {
+    this.updateRouteContext(this.router.url);
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+    ).subscribe((event) => {
+      this.updateRouteContext(event.urlAfterRedirects);
+    });
+  }
 
   logout(): void {
     const refreshToken = this.authState.refreshToken();
@@ -43,5 +54,18 @@ export class AppShellComponent {
         this.isLoggingOut = false;
       }),
     ).subscribe();
+  }
+
+  private updateRouteContext(url: string): void {
+    const path = url.split(/[?#]/, 1)[0] ?? '';
+    const segments = path.split('/').filter(Boolean);
+    const workspaceIndex = segments.indexOf('workspaces');
+    const projectsIndex = segments.indexOf('projects');
+    const workspaceId = workspaceIndex >= 0 ? segments[workspaceIndex + 1] ?? null : null;
+    const projectSegment = projectsIndex >= 0 ? segments[projectsIndex + 1] ?? null : null;
+    const projectId = projectSegment === 'new' ? null : projectSegment;
+
+    this.currentWorkspaceId.set(workspaceId);
+    this.currentProjectId.set(projectId);
   }
 }

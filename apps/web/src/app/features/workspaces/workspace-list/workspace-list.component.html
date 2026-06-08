@@ -30,6 +30,7 @@
           <dl>
             <div><dt>Role</dt><dd>{{ workspace.currentUserRole }}</dd></div>
             <div><dt>Members</dt><dd>{{ workspace.membersCount }}</dd></div>
+            <div><dt>Projects</dt><dd>{{ workspace.projectsCount }}</dd></div>
             <div><dt>Created</dt><dd>{{ workspace.createdAt | date: 'mediumDate' }}</dd></div>
           </dl>
           <a class="text-link" [routerLink]="['/workspaces', workspace.id]">Open workspace</a>
