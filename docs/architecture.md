@@ -16,7 +16,7 @@ TaskFlow is planned as a modular monolith that can scale toward service extracti
 
 The API has a dedicated infrastructure layer under `apps/api/src/infrastructure`. The initial database infrastructure exposes a global `PrismaModule` and `PrismaService`, which owns Prisma Client lifecycle hooks for connecting on module init and disconnecting on module destroy.
 
-Prisma is configured in `apps/api/prisma/schema.prisma` with a PostgreSQL datasource. The schema contains users, workspace membership, workspace invitation, project, and project membership models.
+Prisma is configured in `apps/api/prisma/schema.prisma` with a PostgreSQL datasource. The schema contains users, workspace membership, workspace invitation, project, project membership, board, sprint, and task status models.
 
 Configuration is centralized through `@nestjs/config`. Required environment variables are validated at startup so missing or invalid runtime configuration fails fast.
 
@@ -45,13 +45,22 @@ The persistence model contains:
 - `WorkspaceInvitation`: pending invite record with normalized email, role, unique token, expiration, optional acceptance timestamp, and inviter.
 - `Project`: workspace-scoped project identity, immutable key, optional presentation metadata, archived state, creator, and timestamps.
 - `ProjectMember`: join model between `User` and `Project`, with a project-specific role.
+- `Board`: project-scoped view configuration for Kanban, Scrum, roadmap, or backlog-style work views.
+- `Sprint`: project-scoped planning timebox with planned, active, completed, and cancelled lifecycle states.
+- `TaskStatus`: project-scoped ordered status definition for future tasks.
+- `Task`: project-owned work item with status, optional sprint, priority, position, due date, creator, archive timestamp, and timestamps.
+- `TaskAssignee`: join model between `Task` and `User` for project-member task assignment.
 
 The core hierarchy is:
 
 ```text
 Workspace
 └── Projects
-    └── ProjectMembers
+    ├── ProjectMembers
+    ├── Boards
+    ├── Sprints
+    ├── TaskStatuses
+    └── Tasks
 ```
 
 Workspace slugs are generated from names and kept unique. Workspace membership is unique per `(workspaceId, userId)`. Active duplicate invitations for the same workspace/email are rejected in application logic because Prisma does not directly model PostgreSQL partial unique constraints.
@@ -92,7 +101,7 @@ Accepting an invitation requires JWT authentication. The authenticated user's em
 
 ## Project Domain
 
-Projects are containers inside workspaces for future boards, tasks, comments, attachments, and activity logs. Project keys are unique inside a workspace and immutable after creation.
+Projects are containers inside workspaces for boards, sprints, task statuses, tasks, and future comments, attachments, and activity logs. Project keys are unique inside a workspace and immutable after creation.
 
 Project membership is separate from workspace membership:
 
@@ -100,6 +109,66 @@ Project membership is separate from workspace membership:
 - A project member must already be a workspace member.
 - Listing projects returns only projects where the current user has a `ProjectMember` record.
 - Creating a project automatically adds the creator as project `OWNER`.
+- Creating a project automatically creates a default `Main Board` and default task statuses: `To Do`, `In Progress`, and `Done`.
+
+## Work Management Foundation
+
+The work-management foundation provides backend task management while keeping boards as project work views.
+
+Project-owned work-management entities:
+
+- `Board`: a view of project work. Boards do not own tasks and do not form a task container.
+- `Sprint`: an optional planning timebox that tasks may reference.
+- `TaskStatus`: an ordered workflow state that tasks reference.
+- `Task`: project-owned work item with a status, optional sprint, priority, position, due date, creator, archive timestamp, and assignees.
+
+Future task ownership is intentionally designed as:
+
+```text
+Project
+├── Boards
+├── Sprints
+├── TaskStatuses
+└── Tasks
+```
+
+Task relationship rules:
+
+- Tasks belong directly to `Project`.
+- Tasks reference one `TaskStatus`.
+- Tasks may optionally reference one `Sprint`.
+- Tasks do not belong directly to a `Board`.
+- Task ordering inside a status column is stored in `position`.
+- Task assignees must be project members.
+
+Board rules:
+
+- A project can have multiple boards.
+- Board names are unique inside a project.
+- Only one board should be default inside a project.
+- Deleting a board archives it by setting `isArchived = true`.
+
+Sprint rules:
+
+- A project can have many sprints.
+- Only one sprint can be `ACTIVE` inside a project.
+- Completing a sprint sets `status = COMPLETED` and `completedAt` to the current date.
+- Deleting a sprint marks it `CANCELLED`.
+
+Task status rules:
+
+- Each project owns its own statuses.
+- Statuses are ordered by the `order` field.
+- Only one status should be default inside a project.
+- The default status cannot be deleted.
+- The last final status cannot be deleted or unset.
+
+Task rules:
+
+- Only project `OWNER` and `EDITOR` users can create, update, move, assign, and archive tasks.
+- Project `VIEWER` users are read-only.
+- Archived tasks are hidden from list responses unless explicitly requested.
+- Moving a task reorders positions inside affected statuses.
 
 ## Project Roles
 
@@ -115,8 +184,9 @@ Safety rules:
 
 - Workspace `VIEWER` users cannot create projects.
 - Project `VIEWER` users have read-only project access.
+- Project `VIEWER` users have read-only access to boards, sprints, task statuses, and tasks.
 - Only project `OWNER` users can archive projects.
 - The last project owner cannot be removed.
 - The last project owner cannot be downgraded.
 
-This foundation intentionally avoids board logic, task logic, comments, attachments, email sending, realtime features, and AI features.
+This foundation intentionally avoids comments, attachments, email sending, notifications, realtime features, AI features, and frontend UI for boards, sprints, task statuses, and tasks.

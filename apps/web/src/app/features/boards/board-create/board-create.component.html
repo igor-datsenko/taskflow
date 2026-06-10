@@ -1,0 +1,51 @@
+<section class="form-shell" aria-labelledby="create-board-title">
+  <a class="text-link" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'boards']">Back to boards</a>
+
+  @if (isLoading()) {
+    <p class="muted">Loading project...</p>
+  } @else {
+  <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-header">
+      <div>
+        <p class="eyebrow">Board management</p>
+        <h1 id="create-board-title">Create board</h1>
+      </div>
+      @if (canCreateBoards()) {
+        <button type="submit" [disabled]="isSaving()">{{ isSaving() ? 'Creating...' : 'Create board' }}</button>
+      }
+    </div>
+
+    @if (!canCreateBoards() && project()) {
+      <div class="notice">You can view boards, but you cannot create them.</div>
+    }
+    @if (errorMessage()) {
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <label>
+      Name
+      <input type="text" formControlName="name" />
+    </label>
+    @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+      <p class="field-error">Name is required.</p>
+    }
+    @if (form.controls.name.touched && form.controls.name.hasError('minlength')) {
+      <p class="field-error">Name must be at least 2 characters.</p>
+    }
+
+    <label>
+      Description
+      <textarea rows="4" formControlName="description"></textarea>
+    </label>
+
+    <label>
+      Type
+      <select formControlName="type">
+        @for (type of boardTypes; track type) {
+          <option [value]="type">{{ type }}</option>
+        }
+      </select>
+    </label>
+  </form>
+  }
+</section>

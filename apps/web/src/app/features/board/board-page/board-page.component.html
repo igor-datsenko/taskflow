@@ -1,0 +1,115 @@
+<section class="board-shell" aria-labelledby="board-title">
+  <a class="text-link" [routerLink]="['/workspaces', workspaceId, 'projects', projectId]">Back to project</a>
+
+  <div class="board-header">
+    <div>
+      <p class="eyebrow">{{ project()?.key || 'Project' }} board</p>
+      <h1 id="board-title">{{ project()?.name || 'Project board' }}</h1>
+      <p class="muted">{{ currentBoard()?.name || 'Main Board' }}</p>
+    </div>
+    <div class="header-actions">
+      <a class="button secondary" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'boards']">Boards</a>
+      <a class="button secondary" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'sprints']">Sprints</a>
+      @if (canManageTasks()) {
+        <button type="button" (click)="isCreateOpen.set(!isCreateOpen())">
+          {{ isCreateOpen() ? 'Close form' : 'Create task' }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <p class="muted">Loading board...</p>
+  } @else if (errorMessage() && !project()) {
+    <div class="notice error" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" (click)="load()">Retry</button>
+    </div>
+  } @else {
+    @if (!canManageTasks()) {
+      <div class="notice">You can view this board, but you cannot create, move, assign, edit, or archive tasks.</div>
+    }
+
+    <section class="board-controls" aria-label="Board and sprint controls">
+      <label>
+        Board
+        <select [ngModel]="selectedBoardId()" (ngModelChange)="selectedBoardId.set($event)">
+          @for (board of boards(); track board.id) {
+            <option [value]="board.id">{{ board.name }}{{ board.isDefault ? ' (default)' : '' }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Sprint
+        <select [ngModel]="selectedSprintId()" (ngModelChange)="selectSprint($event)">
+          <option value="">No selected sprint</option>
+          @for (sprint of selectableSprints(); track sprint.id) {
+            <option [value]="sprint.id">{{ sprint.name }} ({{ sprint.status }})</option>
+          }
+        </select>
+      </label>
+      <div class="view-buttons" role="group" aria-label="Task view">
+        <button type="button" class="secondary" [class.active]="taskView() === 'ALL'" (click)="setTaskView('ALL')">All tasks</button>
+        <button type="button" class="secondary" [class.active]="taskView() === 'BACKLOG'" (click)="setTaskView('BACKLOG')">Backlog tasks</button>
+        <button type="button" class="secondary" [class.active]="taskView() === 'ACTIVE_SPRINT'" (click)="setTaskView('ACTIVE_SPRINT')" [disabled]="!activeSprint()">Active sprint tasks</button>
+        <button type="button" class="secondary" [class.active]="taskView() === 'SELECTED_SPRINT'" (click)="setTaskView('SELECTED_SPRINT')" [disabled]="!selectedSprintId()">Selected sprint tasks</button>
+      </div>
+      @if (taskView() === 'ACTIVE_SPRINT' && !activeSprint()) {
+        <p class="muted">No active sprint is available.</p>
+      }
+    </section>
+
+    <tf-task-filters
+      [statuses]="statuses()"
+      [sprints]="sprints()"
+      [assignees]="assignableMembers()"
+      [filters]="filters()"
+      [showSprintFilter]="false"
+      (filtersChange)="applyFilters($event)"
+    />
+
+    @if (errorMessage()) {
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    }
+    @if (successMessage()) {
+      <p class="success" role="status">{{ successMessage() }}</p>
+    }
+
+    @if (isCreateOpen() && canManageTasks()) {
+      <tf-task-create
+        [statuses]="statuses()"
+        [sprints]="sprints()"
+        [isSaving]="isCreating()"
+        (createTask)="createTask($event)"
+      />
+    }
+
+    <div class="board-columns" [style.--column-count]="statuses().length || 1">
+      @for (status of statuses(); track status.id) {
+        <section class="status-column" [attr.aria-labelledby]="'status-' + status.id">
+          <header>
+            <h2 [id]="'status-' + status.id">{{ status.name }}</h2>
+            <span>{{ tasksForStatus(status.id).length }}</span>
+          </header>
+
+          <div class="task-list">
+            @for (task of tasksForStatus(status.id); track task.id) {
+              <tf-task-card
+                [task]="task"
+                [statuses]="statuses()"
+                [workspaceId]="workspaceId"
+                [projectId]="projectId"
+                [canManage]="canManageTasks() && busyTaskId() !== task.id"
+                (moveTask)="moveTask(task, $event)"
+              />
+            } @empty {
+              <p class="empty-column">No tasks here.</p>
+            }
+          </div>
+        </section>
+      } @empty {
+        <div class="notice">No task statuses found. Create project statuses first.</div>
+      }
+    </div>
+  }
+</section>

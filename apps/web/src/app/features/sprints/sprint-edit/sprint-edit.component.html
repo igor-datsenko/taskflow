@@ -1,0 +1,66 @@
+<section class="form-shell" aria-labelledby="edit-sprint-title">
+  <a class="text-link" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'sprints', sprintId]">Back to sprint</a>
+
+  @if (isLoading()) {
+    <p class="muted">Loading sprint...</p>
+  } @else if (errorMessage() && !sprint()) {
+    <div class="notice error" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" (click)="load()">Retry</button>
+    </div>
+  } @else if (sprint()) {
+    <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-header">
+        <div>
+          <p class="eyebrow">{{ sprint()?.status }} sprint</p>
+          <h1 id="edit-sprint-title">Edit sprint</h1>
+        </div>
+        @if (canManageSprints() && !isReadOnlySprint()) {
+          <button type="submit" [disabled]="isSaving()">{{ isSaving() ? 'Saving...' : 'Save sprint' }}</button>
+        }
+      </div>
+
+      @if (!canManageSprints()) {
+        <div class="notice">You can view this sprint, but you cannot edit it.</div>
+      }
+      @if (isReadOnlySprint()) {
+        <div class="notice">Completed and cancelled sprints are read-only.</div>
+      }
+      @if (errorMessage()) {
+        <p class="form-error" role="alert">{{ errorMessage() }}</p>
+      }
+      @if (successMessage()) {
+        <p class="success" role="status">{{ successMessage() }}</p>
+      }
+
+      <label>
+        Name
+        <input type="text" formControlName="name" />
+      </label>
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <p class="field-error">Name is required and must be at least 2 characters.</p>
+      }
+
+      <label>
+        Goal
+        <textarea rows="4" formControlName="goal"></textarea>
+      </label>
+
+      <div class="grid-fields">
+        <label>
+          Start date
+          <input type="datetime-local" formControlName="startDate" />
+        </label>
+        <label>
+          End date
+          <input type="datetime-local" formControlName="endDate" />
+        </label>
+      </div>
+      @if (form.touched && form.hasError('dateRange')) {
+        <p class="field-error">End date cannot be earlier than start date.</p>
+      }
+
+      <button type="button" class="secondary" (click)="openSprint()">Open sprint detail</button>
+    </form>
+  }
+</section>

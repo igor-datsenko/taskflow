@@ -1,0 +1,49 @@
+<section class="filters" aria-label="Task filters">
+  <label>
+    Search
+    <input type="search" [ngModel]="filters.search || ''" (ngModelChange)="update({ search: $event })" placeholder="Title or description" />
+  </label>
+  <label>
+    Status
+    <select [ngModel]="filters.statusId || ''" (ngModelChange)="update({ statusId: $event || undefined })">
+      <option value="">All statuses</option>
+      @for (status of statuses; track status.id) {
+        <option [ngValue]="status.id">{{ status.name }}</option>
+      }
+    </select>
+  </label>
+  @if (showSprintFilter) {
+    <label>
+      Sprint
+      <select [ngModel]="filters.sprintId || ''" (ngModelChange)="update({ sprintId: $event || undefined })">
+        <option value="">All sprints</option>
+        @for (sprint of sprints; track sprint.id) {
+          <option [ngValue]="sprint.id">{{ sprint.name }}</option>
+        }
+      </select>
+    </label>
+  }
+  <label>
+    Assignee
+    <select [ngModel]="filters.assigneeId || ''" (ngModelChange)="update({ assigneeId: $event || undefined })">
+      <option value="">Anyone</option>
+      @for (assignee of assignees; track assignee.userId) {
+        <option [ngValue]="assignee.userId">{{ assignee.email }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    Priority
+    <select [ngModel]="filters.priority || ''" (ngModelChange)="update({ priority: $event || undefined })">
+      <option value="">Any priority</option>
+      @for (priority of priorities; track priority) {
+        <option [ngValue]="priority">{{ priority }}</option>
+      }
+    </select>
+  </label>
+  <label class="checkbox">
+    <input type="checkbox" [ngModel]="filters.includeArchived || false" (ngModelChange)="update({ includeArchived: $event })" />
+    Include archived
+  </label>
+  <button type="button" (click)="clear()">Clear</button>
+</section>

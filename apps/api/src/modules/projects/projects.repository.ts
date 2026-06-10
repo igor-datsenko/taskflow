@@ -80,6 +80,42 @@ export class ProjectsRepository {
         },
       });
 
+      await transaction.board.create({
+        data: {
+          projectId: project.id,
+          name: 'Main Board',
+          type: 'KANBAN',
+          isDefault: true,
+          createdById: input.createdById,
+        },
+      });
+
+      await transaction.taskStatus.createMany({
+        data: [
+          {
+            projectId: project.id,
+            name: 'To Do',
+            order: 0,
+            isDefault: true,
+            isFinal: false,
+          },
+          {
+            projectId: project.id,
+            name: 'In Progress',
+            order: 1,
+            isDefault: false,
+            isFinal: false,
+          },
+          {
+            projectId: project.id,
+            name: 'Done',
+            order: 2,
+            isDefault: false,
+            isFinal: true,
+          },
+        ],
+      });
+
       return { project, member };
     });
   }

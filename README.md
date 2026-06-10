@@ -2,7 +2,7 @@
 
 TaskFlow is a collaborative project and task management platform inspired by Trello, Jira, and Linear.
 
-This repository contains the monorepo foundation, authentication infrastructure, workspace management, and project management inside workspaces. Boards, tasks, realtime features, and AI features are intentionally not implemented yet.
+This repository contains the monorepo foundation, authentication infrastructure, workspace management, project management, and backend work-management foundations for boards, sprints, and task statuses. Tasks, realtime features, and AI features are intentionally not implemented yet.
 
 ## Technology Stack
 
@@ -345,12 +345,97 @@ Project permissions:
 - Workspace `OWNER`, `ADMIN`, and `MEMBER` users can create projects.
 - Workspace `VIEWER` users cannot create projects.
 - Creating a project automatically adds the creator as project `OWNER`.
+- Creating a project automatically creates a default `Main Board` and default statuses: `To Do`, `In Progress`, and `Done`.
 - Project `VIEWER` users have read-only project access.
 - Project `EDITOR` users can update project metadata and manage project members.
 - Project `OWNER` users have full project access, including archiving and owner-only member role changes.
 - Only users who are already workspace members can be added to a project.
 - The last project owner cannot be removed or downgraded.
 - `DELETE /projects/:projectId` archives the project by setting `isArchived = true`.
+
+## Work Management API
+
+Work-management endpoints require project membership and live under a project:
+
+```text
+Authorization: Bearer ACCESS_TOKEN
+```
+
+Board endpoints:
+
+```text
+POST   /api/workspaces/:workspaceId/projects/:projectId/boards
+GET    /api/workspaces/:workspaceId/projects/:projectId/boards
+GET    /api/workspaces/:workspaceId/projects/:projectId/boards/:boardId
+PATCH  /api/workspaces/:workspaceId/projects/:projectId/boards/:boardId
+DELETE /api/workspaces/:workspaceId/projects/:projectId/boards/:boardId
+POST   /api/workspaces/:workspaceId/projects/:projectId/boards/:boardId/set-default
+```
+
+Sprint endpoints:
+
+```text
+POST   /api/workspaces/:workspaceId/projects/:projectId/sprints
+GET    /api/workspaces/:workspaceId/projects/:projectId/sprints
+GET    /api/workspaces/:workspaceId/projects/:projectId/sprints/:sprintId
+PATCH  /api/workspaces/:workspaceId/projects/:projectId/sprints/:sprintId
+DELETE /api/workspaces/:workspaceId/projects/:projectId/sprints/:sprintId
+POST   /api/workspaces/:workspaceId/projects/:projectId/sprints/:sprintId/start
+POST   /api/workspaces/:workspaceId/projects/:projectId/sprints/:sprintId/complete
+```
+
+Task status endpoints:
+
+```text
+POST   /api/workspaces/:workspaceId/projects/:projectId/statuses
+GET    /api/workspaces/:workspaceId/projects/:projectId/statuses
+PATCH  /api/workspaces/:workspaceId/projects/:projectId/statuses/:statusId
+DELETE /api/workspaces/:workspaceId/projects/:projectId/statuses/:statusId
+POST   /api/workspaces/:workspaceId/projects/:projectId/statuses/reorder
+```
+
+Task endpoints:
+
+```text
+POST   /api/workspaces/:workspaceId/projects/:projectId/tasks
+GET    /api/workspaces/:workspaceId/projects/:projectId/tasks
+GET    /api/workspaces/:workspaceId/projects/:projectId/tasks/:taskId
+PATCH  /api/workspaces/:workspaceId/projects/:projectId/tasks/:taskId
+DELETE /api/workspaces/:workspaceId/projects/:projectId/tasks/:taskId
+POST   /api/workspaces/:workspaceId/projects/:projectId/tasks/:taskId/move
+POST   /api/workspaces/:workspaceId/projects/:projectId/tasks/:taskId/assignees
+DELETE /api/workspaces/:workspaceId/projects/:projectId/tasks/:taskId/assignees/:userId
+```
+
+Task list filters:
+
+```text
+statusId
+sprintId
+assigneeId
+priority
+search
+includeArchived=false
+```
+
+Work-management behavior:
+
+- Boards are project work views. They do not own tasks.
+- Tasks belong directly to projects, reference a task status, and may optionally reference a sprint.
+- Task ordering inside a status column is stored in `position`.
+- Assigned task users must already be project members.
+- `DELETE /tasks/:taskId` archives the task by setting `archivedAt`.
+- `DELETE /boards/:boardId` archives the board instead of hard deleting it.
+- Only one board should be default inside a project. Setting a board as default clears the previous default.
+- Sprints support `PLANNED`, `ACTIVE`, `COMPLETED`, and `CANCELLED`.
+- Only one sprint can be `ACTIVE` inside a project.
+- Completing a sprint sets `status = COMPLETED` and `completedAt` to the current date.
+- Task statuses are project-local and ordered.
+- Default task statuses cannot be deleted.
+- The last final task status cannot be deleted or unset.
+- Project `VIEWER` users can read boards, sprints, statuses, and tasks but cannot manage them.
+- Project `EDITOR` users can create and update boards, manage sprints/statuses, and create/update/move/assign/archive tasks.
+- Project `OWNER` users have full access, including board archiving.
 
 ## Frontend Authentication Flow
 
@@ -397,6 +482,8 @@ http://localhost:4200/workspaces/:workspaceId/invitations
 http://localhost:4200/workspaces/:workspaceId/projects
 http://localhost:4200/workspaces/:workspaceId/projects/new
 http://localhost:4200/workspaces/:workspaceId/projects/:projectId
+http://localhost:4200/workspaces/:workspaceId/projects/:projectId/board
+http://localhost:4200/workspaces/:workspaceId/projects/:projectId/tasks/:taskId
 http://localhost:4200/workspaces/:workspaceId/projects/:projectId/settings
 http://localhost:4200/workspaces/:workspaceId/projects/:projectId/members
 http://localhost:4200/invitations/accept?token=INVITATION_TOKEN
@@ -416,12 +503,14 @@ Frontend project behavior:
 - `/workspaces/:workspaceId/projects` lists only projects where the current user is a project member.
 - `/workspaces/:workspaceId/projects/new` creates a project and redirects to its detail page.
 - Project keys are uppercase, immutable, and unique inside a workspace.
-- Project detail pages show metadata, project role, member count, and a placeholder for future boards.
+- Project detail pages show metadata, project role, member count, and a link to the project board.
+- Project board pages show task statuses as columns, task cards inside each status, create-task controls, filters, and simple move controls.
+- Task detail pages show full task metadata, editing controls, archive action, and assignee management.
 - Project settings allow `OWNER` and `EDITOR` users to edit metadata.
 - Only project `OWNER` users see the archive action.
 - Project members pages allow `OWNER` and `EDITOR` users to add workspace members to a project.
 - Only project `OWNER` users can change project member roles or remove project members.
-- Project `VIEWER` users see read-only project and member screens.
+- Project `VIEWER` users see read-only project, board, task, and member screens.
 
 Project roles are scoped to a single project:
 
@@ -439,11 +528,16 @@ Local project testing flow:
 3. Open /workspaces/:workspaceId/projects.
 4. Create a project with a key such as TASKFLOW.
 5. Open the project detail page.
-6. Edit project metadata from Settings as OWNER or EDITOR.
-7. Add existing workspace members from Members.
-8. Assign OWNER, EDITOR, or VIEWER project roles.
-9. Confirm VIEWER users see read-only project UI.
-10. Archive the project from Settings as OWNER.
+6. Open the Board page.
+7. Create a task and confirm it appears in the selected status column.
+8. Open the task detail page, edit task fields, assign project members, and archive tasks.
+9. Move tasks between status columns using the card move controls.
+10. Filter tasks by status, sprint, assignee, priority, and search text.
+11. Edit project metadata from Settings as OWNER or EDITOR.
+12. Add existing workspace members from Members.
+13. Assign OWNER, EDITOR, or VIEWER project roles.
+14. Confirm VIEWER users see read-only project, board, and task UI.
+15. Archive the project from Settings as OWNER.
 ```
 
 Local invitation accept flow:
@@ -471,3 +565,29 @@ npm run prisma:generate
 npm run prisma:migrate
 npm run prisma:studio
 ```
+
+## Web Work Management UI
+
+Protected project board routes:
+
+```text
+/workspaces/:workspaceId/projects/:projectId/board
+/workspaces/:workspaceId/projects/:projectId/boards
+/workspaces/:workspaceId/projects/:projectId/boards/new
+/workspaces/:workspaceId/projects/:projectId/boards/:boardId/settings
+```
+
+Protected project sprint routes:
+
+```text
+/workspaces/:workspaceId/projects/:projectId/sprints
+/workspaces/:workspaceId/projects/:projectId/sprints/new
+/workspaces/:workspaceId/projects/:projectId/sprints/:sprintId
+/workspaces/:workspaceId/projects/:projectId/sprints/:sprintId/edit
+```
+
+Board management supports listing boards, creating boards, editing board name and description, setting the default board, and archiving boards. VIEWER users can view boards only, EDITOR users can create and edit boards, and OWNER users can additionally set defaults and archive boards.
+
+Sprint management supports grouped sprint lists for active, planned, completed, and cancelled sprints. EDITOR and OWNER users can create, edit, start, complete, and cancel sprints. VIEWER users can only view sprint data. Completed and cancelled sprints are shown as read-only in the edit UI.
+
+The board page supports task views for all tasks, backlog tasks, active sprint tasks, and selected sprint tasks. Backlog tasks are tasks with no `sprintId`. Active sprint tasks are tasks assigned to the sprint whose status is `ACTIVE`. Selected sprint tasks are filtered by the chosen sprint ID. Task create and edit forms allow assigning a task to a planned or active sprint, or choosing `No sprint / Backlog` to leave or move the task in the backlog.

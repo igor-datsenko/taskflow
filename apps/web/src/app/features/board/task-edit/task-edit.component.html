@@ -1,0 +1,48 @@
+<form class="task-edit" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <label>
+    Title
+    <input type="text" formControlName="title" />
+  </label>
+  @if (form.controls.title.touched && form.controls.title.invalid) {
+    <p class="field-error">Title is required and must be 2-200 characters.</p>
+  }
+  <label>
+    Description
+    <textarea rows="6" formControlName="description"></textarea>
+  </label>
+  <div class="grid-fields">
+    <label>
+      Status
+      <select formControlName="statusId">
+        @for (status of statuses; track status.id) {
+          <option [value]="status.id">{{ status.name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Sprint
+      <select formControlName="sprintId">
+        <option value="">No sprint / Backlog</option>
+        @for (sprint of assignableSprints(); track sprint.id) {
+          <option [value]="sprint.id">{{ sprint.name }} ({{ sprint.status }})</option>
+        }
+      </select>
+    </label>
+    <label>
+      Priority
+      <select formControlName="priority">
+        @for (priority of priorities; track priority) {
+          <option [value]="priority">{{ priority }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Due date
+      <input type="datetime-local" formControlName="dueDate" />
+    </label>
+  </div>
+  <div class="actions">
+    <button type="submit" [disabled]="isSaving">{{ isSaving ? 'Saving...' : 'Save task' }}</button>
+    <button type="button" class="secondary" (click)="cancelEdit.emit()">Cancel</button>
+  </div>
+</form>

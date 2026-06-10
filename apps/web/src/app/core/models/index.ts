@@ -31,3 +31,26 @@ export type {
   UpdateProjectMemberRequest,
   UpdateProjectRequest,
 } from './project.models';
+
+export type {
+  AssignableProjectMember,
+  AssignTaskRequest,
+  Board,
+  BoardType,
+  CreateBoardRequest,
+  CreateSprintRequest,
+  CreateTaskRequest,
+  MoveTaskRequest,
+  ProjectTaskPermission,
+  Sprint,
+  SprintStatus,
+  Task,
+  TaskAssignee,
+  TaskFilters,
+  TaskPriority,
+  TaskStatus,
+  TaskUser,
+  UpdateBoardRequest,
+  UpdateSprintRequest,
+  UpdateTaskRequest,
+} from './work-management.models';

@@ -1,0 +1,33 @@
+<article class="task-card" [class.archived]="task.archivedAt">
+  <a class="task-title" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'tasks', task.id]">
+    {{ task.title }}
+  </a>
+  @if (task.description) {
+    <p class="task-description">{{ task.description }}</p>
+  }
+  <div class="meta-row">
+    <span class="priority" [class]="'priority ' + task.priority.toLowerCase()">{{ task.priority }}</span>
+    @if (task.dueDate) {
+      <span>Due {{ task.dueDate | date: 'mediumDate' }}</span>
+    }
+  </div>
+  <div class="meta-row">
+    @if (task.sprint) {
+      <span>{{ task.sprint.name }}</span>
+    }
+    @if (task.assignees.length > 0) {
+      <span class="assignees" [title]="task.assignees.length + ' assignee(s)'">{{ assigneeLabel }}</span>
+    }
+  </div>
+  @if (canManage) {
+    <div class="move-row">
+      <button type="button" (click)="moveLeft()" aria-label="Move task left">←</button>
+      <select [ngModel]="task.status.id" (ngModelChange)="onStatusChange($event)" aria-label="Move task to status">
+        @for (status of statuses; track status.id) {
+          <option [ngValue]="status.id">{{ status.name }}</option>
+        }
+      </select>
+      <button type="button" (click)="moveRight()" aria-label="Move task right">→</button>
+    </div>
+  }
+</article>

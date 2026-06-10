@@ -8,19 +8,23 @@ datasource db {
 }
 
 model User {
-  id                            String                @id @default(uuid())
-  email                         String                @unique
-  password                      String
-  firstName                     String?
-  lastName                      String?
-  role                          UserRole              @default(MEMBER)
-  createdAt                     DateTime              @default(now())
-  updatedAt                     DateTime              @updatedAt
-  createdWorkspaces             Workspace[]           @relation("WorkspaceCreator")
-  workspaceMemberships          WorkspaceMember[]
-  createdWorkspaceInvitations   WorkspaceInvitation[] @relation("WorkspaceInvitationInviter")
-  createdProjects               Project[]             @relation("ProjectCreator")
-  projectMemberships            ProjectMember[]
+  id                          String                @id @default(uuid())
+  email                       String                @unique
+  password                    String
+  firstName                   String?
+  lastName                    String?
+  role                        UserRole              @default(MEMBER)
+  createdAt                   DateTime              @default(now())
+  updatedAt                   DateTime              @updatedAt
+  createdWorkspaces           Workspace[]           @relation("WorkspaceCreator")
+  workspaceMemberships        WorkspaceMember[]
+  createdWorkspaceInvitations WorkspaceInvitation[] @relation("WorkspaceInvitationInviter")
+  createdProjects             Project[]             @relation("ProjectCreator")
+  createdBoards               Board[]               @relation("BoardCreator")
+  createdSprints              Sprint[]              @relation("SprintCreator")
+  projectMemberships          ProjectMember[]
+  createdTasks                Task[]                @relation("TaskCreator")
+  taskAssignments             TaskAssignee[]
 }
 
 model Workspace {
@@ -84,10 +88,108 @@ model Project {
   workspace   Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   createdBy   User            @relation("ProjectCreator", fields: [createdById], references: [id], onDelete: Restrict)
   members     ProjectMember[]
+  boards      Board[]
+  sprints     Sprint[]
+  statuses    TaskStatus[]
+  tasks       Task[]
 
   @@unique([workspaceId, key])
   @@index([workspaceId])
   @@index([createdById])
+}
+
+model Board {
+  id          String    @id @default(uuid())
+  projectId   String
+  name        String
+  description String?
+  type        BoardType
+  isDefault   Boolean   @default(false)
+  isArchived  Boolean   @default(false)
+  createdById String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy   User      @relation("BoardCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@unique([projectId, name])
+  @@index([projectId])
+  @@index([createdById])
+}
+
+model Sprint {
+  id          String       @id @default(uuid())
+  projectId   String
+  name        String
+  goal        String?
+  status      SprintStatus @default(PLANNED)
+  startDate   DateTime?
+  endDate     DateTime?
+  completedAt DateTime?
+  createdById String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy   User         @relation("SprintCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  tasks       Task[]
+
+  @@index([projectId])
+  @@index([createdById])
+}
+
+model TaskStatus {
+  id        String   @id @default(uuid())
+  projectId String
+  name      String
+  color     String?
+  order     Int
+  isDefault Boolean  @default(false)
+  isFinal   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tasks     Task[]
+
+  @@index([projectId])
+  @@index([projectId, order])
+}
+
+model Task {
+  id          String         @id @default(uuid())
+  projectId   String
+  statusId    String
+  sprintId    String?
+  title       String
+  description String?
+  priority    TaskPriority   @default(MEDIUM)
+  position    Int
+  dueDate     DateTime?
+  createdById String
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  archivedAt  DateTime?
+  project     Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status      TaskStatus     @relation(fields: [statusId], references: [id], onDelete: Restrict)
+  sprint      Sprint?        @relation(fields: [sprintId], references: [id], onDelete: SetNull)
+  createdBy   User           @relation("TaskCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  assignees   TaskAssignee[]
+
+  @@index([projectId])
+  @@index([statusId, position])
+  @@index([sprintId])
+  @@index([createdById])
+}
+
+model TaskAssignee {
+  id        String   @id @default(uuid())
+  taskId    String
+  userId    String
+  createdAt DateTime @default(now())
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, userId])
+  @@index([userId])
 }
 
 model ProjectMember {
@@ -122,4 +224,25 @@ enum ProjectRole {
   OWNER
   EDITOR
   VIEWER
+}
+
+enum BoardType {
+  KANBAN
+  SCRUM
+  ROADMAP
+  BACKLOG
+}
+
+enum SprintStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
 }

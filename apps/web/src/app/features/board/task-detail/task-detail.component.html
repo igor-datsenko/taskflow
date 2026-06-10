@@ -1,0 +1,101 @@
+<section class="task-detail" aria-labelledby="task-title">
+  <a class="text-link" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'board']">Back to board</a>
+
+  @if (isLoading()) {
+    <p class="muted">Loading task...</p>
+  } @else if (errorMessage() && !task()) {
+    <div class="notice error" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" (click)="load()">Retry</button>
+    </div>
+  } @else if (task()) {
+    <div class="detail-card">
+      <header class="task-header">
+        <div>
+          <p class="eyebrow">{{ project()?.key }} task</p>
+          <h1 id="task-title">{{ task()?.title }}</h1>
+          @if (task()?.archivedAt) {
+            <p class="archived">Archived {{ task()?.archivedAt | date: 'medium' }}</p>
+          }
+        </div>
+        @if (canManageTasks()) {
+          <div class="action-row">
+            <button type="button" (click)="isEditing.set(!isEditing())">{{ isEditing() ? 'Close edit' : 'Edit' }}</button>
+            <button type="button" class="danger" (click)="archiveTask()" [disabled]="isArchiving() || !!task()?.archivedAt">
+              {{ isArchiving() ? 'Archiving...' : 'Archive' }}
+            </button>
+          </div>
+        }
+      </header>
+
+      @if (!canManageTasks()) {
+        <div class="notice">You can view this task, but you cannot edit, archive, or assign it.</div>
+      }
+      @if (errorMessage()) {
+        <p class="form-error" role="alert">{{ errorMessage() }}</p>
+      }
+      @if (successMessage()) {
+        <p class="success" role="status">{{ successMessage() }}</p>
+      }
+
+      @if (isEditing() && canManageTasks()) {
+        <tf-task-edit
+          [task]="task()"
+          [statuses]="statuses()"
+          [sprints]="sprints()"
+          [isSaving]="isSaving()"
+          (saveTask)="saveTask($event)"
+          (cancelEdit)="isEditing.set(false)"
+        />
+      } @else {
+        <p class="description">{{ task()?.description || 'No description yet.' }}</p>
+        <dl class="facts">
+          <div><dt>Status</dt><dd>{{ task()?.status?.name }}</dd></div>
+          <div><dt>Sprint</dt><dd>{{ task()?.sprint?.name || '-' }}</dd></div>
+          <div><dt>Priority</dt><dd>{{ task()?.priority }}</dd></div>
+          <div><dt>Position</dt><dd>{{ task()?.position }}</dd></div>
+          <div><dt>Due date</dt><dd>{{ task()?.dueDate ? (task()?.dueDate | date: 'medium') : '-' }}</dd></div>
+          <div><dt>Created</dt><dd>{{ task()?.createdAt | date: 'medium' }}</dd></div>
+          <div><dt>Updated</dt><dd>{{ task()?.updatedAt | date: 'medium' }}</dd></div>
+          <div><dt>Created by</dt><dd>{{ task()?.createdBy?.email }}</dd></div>
+        </dl>
+      }
+
+      <section class="assignee-panel" aria-labelledby="assignees-title">
+        <div class="section-header">
+          <h2 id="assignees-title">Assignees</h2>
+          @if (canManageTasks()) {
+            <form class="assign-form" (ngSubmit)="addAssignee()">
+              <select [(ngModel)]="selectedAssigneeId" name="selectedAssigneeId" [disabled]="unassignedMembers().length === 0">
+                @for (member of unassignedMembers(); track member.userId) {
+                  <option [ngValue]="member.userId">{{ member.email }}</option>
+                }
+              </select>
+              <button type="submit" [disabled]="isAssigning() || !selectedAssigneeId">
+                {{ isAssigning() ? 'Adding...' : 'Add assignee' }}
+              </button>
+            </form>
+          }
+        </div>
+
+        <div class="assignee-list">
+          @for (assignee of task()?.assignees || []; track assignee.id) {
+            <article>
+              <div>
+                <strong>{{ assignee.user.email }}</strong>
+                <p>{{ assignee.user.firstName || '' }} {{ assignee.user.lastName || '' }}</p>
+              </div>
+              @if (canManageTasks()) {
+                <button type="button" class="secondary" (click)="removeAssignee(assignee.user.id)" [disabled]="busyAssigneeId() === assignee.user.id">
+                  Remove
+                </button>
+              }
+            </article>
+          } @empty {
+            <p class="muted">No assignees yet.</p>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</section>

@@ -1,0 +1,58 @@
+<form class="task-create" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="form-header">
+    <div>
+      <p class="eyebrow">New task</p>
+      <h2>Create task</h2>
+    </div>
+    <button type="submit" [disabled]="isSaving">{{ isSaving ? 'Creating...' : 'Create task' }}</button>
+  </div>
+  <label>
+    Title
+    <input type="text" formControlName="title" />
+  </label>
+  @if (form.controls.title.touched && form.controls.title.hasError('required')) {
+    <p class="field-error">Title is required.</p>
+  }
+  @if (form.controls.title.touched && form.controls.title.hasError('minlength')) {
+    <p class="field-error">Title must be at least 2 characters.</p>
+  }
+  @if (form.controls.title.touched && form.controls.title.hasError('maxlength')) {
+    <p class="field-error">Title must be 200 characters or fewer.</p>
+  }
+  <label>
+    Description
+    <textarea rows="3" formControlName="description"></textarea>
+  </label>
+  <div class="grid-fields">
+    <label>
+      Status
+      <select formControlName="statusId">
+        <option value="">Default status</option>
+        @for (status of statuses; track status.id) {
+          <option [value]="status.id">{{ status.name }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Sprint
+      <select formControlName="sprintId">
+        <option value="">No sprint / Backlog</option>
+        @for (sprint of assignableSprints(); track sprint.id) {
+          <option [value]="sprint.id">{{ sprint.name }} ({{ sprint.status }})</option>
+        }
+      </select>
+    </label>
+    <label>
+      Priority
+      <select formControlName="priority">
+        @for (priority of priorities; track priority) {
+          <option [value]="priority">{{ priority }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Due date
+      <input type="datetime-local" formControlName="dueDate" />
+    </label>
+  </div>
+</form>

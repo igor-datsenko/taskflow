@@ -1,0 +1,13 @@
+.task-create { display: grid; gap: .85rem; border: 1px solid var(--tf-border); border-radius: 1.5rem; padding: 1rem; background: rgba(255,252,245,.78); }
+.form-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+h2, .eyebrow { margin: 0; }
+.eyebrow, label, .field-error { font-family: 'Trebuchet MS', Verdana, sans-serif; }
+.eyebrow { color: var(--tf-accent); font-size: .75rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+label { display: grid; gap: .35rem; color: var(--tf-muted); font-size: .84rem; font-weight: 700; }
+input, textarea, select { width: 100%; border: 1px solid var(--tf-border); border-radius: .9rem; padding: .75rem .85rem; color: var(--tf-ink); font: inherit; background: rgba(255,255,255,.72); }
+button { border: 0; border-radius: 999px; padding: .75rem 1rem; color: #fff8eb; font: inherit; font-weight: 800; background: var(--tf-ink); cursor: pointer; }
+button:disabled { cursor: wait; opacity: .66; }
+.grid-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.field-error { margin: -.35rem 0 0; color: #9f2f21; font-size: .82rem; }
+@media (max-width: 820px) { .grid-fields { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .form-header, .grid-fields { display: grid; grid-template-columns: 1fr; } }

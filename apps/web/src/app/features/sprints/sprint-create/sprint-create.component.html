@@ -1,0 +1,56 @@
+<section class="form-shell" aria-labelledby="create-sprint-title">
+  <a class="text-link" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'sprints']">Back to sprints</a>
+
+  @if (isLoading()) {
+    <p class="muted">Loading project...</p>
+  } @else {
+  <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-header">
+      <div>
+        <p class="eyebrow">Sprint planning</p>
+        <h1 id="create-sprint-title">Create sprint</h1>
+      </div>
+      @if (canManageSprints()) {
+        <button type="submit" [disabled]="isSaving()">{{ isSaving() ? 'Creating...' : 'Create sprint' }}</button>
+      }
+    </div>
+
+    @if (!canManageSprints() && project()) {
+      <div class="notice">You can view sprints, but you cannot create them.</div>
+    }
+    @if (errorMessage()) {
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <label>
+      Name
+      <input type="text" formControlName="name" />
+    </label>
+    @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+      <p class="field-error">Name is required.</p>
+    }
+    @if (form.controls.name.touched && form.controls.name.hasError('minlength')) {
+      <p class="field-error">Name must be at least 2 characters.</p>
+    }
+
+    <label>
+      Goal
+      <textarea rows="4" formControlName="goal"></textarea>
+    </label>
+
+    <div class="grid-fields">
+      <label>
+        Start date
+        <input type="datetime-local" formControlName="startDate" />
+      </label>
+      <label>
+        End date
+        <input type="datetime-local" formControlName="endDate" />
+      </label>
+    </div>
+    @if (form.touched && form.hasError('dateRange')) {
+      <p class="field-error">End date cannot be earlier than start date.</p>
+    }
+  </form>
+  }
+</section>

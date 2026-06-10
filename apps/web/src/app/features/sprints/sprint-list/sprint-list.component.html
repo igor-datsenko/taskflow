@@ -1,0 +1,91 @@
+<section class="page-shell" aria-labelledby="sprints-title">
+  <a class="text-link" [routerLink]="['/workspaces', workspaceId, 'projects', projectId]">Back to project</a>
+
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">{{ project()?.key || 'Project' }}</p>
+      <h1 id="sprints-title">Sprints</h1>
+      <p class="muted">Plan, start, complete, and cancel sprint cycles.</p>
+    </div>
+    @if (canManageSprints()) {
+      <a class="button" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'sprints', 'new']">Create sprint</a>
+    }
+  </header>
+
+  @if (isLoading()) {
+    <p class="muted">Loading sprints...</p>
+  } @else if (errorMessage() && sprints().length === 0) {
+    <div class="notice error" role="alert">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" (click)="load()">Retry</button>
+    </div>
+  } @else {
+    @if (!canManageSprints()) {
+      <div class="notice">You can view sprints, but you cannot create, edit, start, complete, or cancel them.</div>
+    }
+    @if (errorMessage()) {
+      <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    }
+    @if (successMessage()) {
+      <p class="success" role="status">{{ successMessage() }}</p>
+    }
+
+    <section class="sprint-group" aria-labelledby="active-title">
+      <h2 id="active-title">Active Sprint</h2>
+      <ng-container *ngTemplateOutlet="sprintCards; context: { $implicit: activeSprints() }" />
+    </section>
+
+    <section class="sprint-group" aria-labelledby="planned-title">
+      <h2 id="planned-title">Planned Sprints</h2>
+      <ng-container *ngTemplateOutlet="sprintCards; context: { $implicit: plannedSprints() }" />
+    </section>
+
+    <section class="sprint-group" aria-labelledby="completed-title">
+      <h2 id="completed-title">Completed Sprints</h2>
+      <ng-container *ngTemplateOutlet="sprintCards; context: { $implicit: completedSprints() }" />
+    </section>
+
+    <section class="sprint-group" aria-labelledby="cancelled-title">
+      <h2 id="cancelled-title">Cancelled Sprints</h2>
+      <ng-container *ngTemplateOutlet="sprintCards; context: { $implicit: cancelledSprints() }" />
+    </section>
+  }
+</section>
+
+<ng-template #sprintCards let-items>
+  <div class="card-grid">
+    @for (sprint of items; track sprint.id) {
+      <article class="item-card">
+        <div class="item-header">
+          <div>
+            <p class="eyebrow">{{ sprint.status }}</p>
+            <h3>{{ sprint.name }}</h3>
+          </div>
+        </div>
+        <p class="description">{{ sprint.goal || 'No goal.' }}</p>
+        <dl class="facts">
+          <div><dt>Start</dt><dd>{{ sprint.startDate ? (sprint.startDate | date: 'mediumDate') : '-' }}</dd></div>
+          <div><dt>End</dt><dd>{{ sprint.endDate ? (sprint.endDate | date: 'mediumDate') : '-' }}</dd></div>
+          <div><dt>Completed</dt><dd>{{ sprint.completedAt ? (sprint.completedAt | date: 'mediumDate') : '-' }}</dd></div>
+        </dl>
+        <div class="action-row">
+          <a class="button secondary" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'sprints', sprint.id]">Open</a>
+          @if (canManageSprints() && sprint.status !== 'COMPLETED' && sprint.status !== 'CANCELLED') {
+            <a class="button secondary" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'sprints', sprint.id, 'edit']">Edit</a>
+          }
+          @if (canManageSprints() && sprint.status === 'PLANNED') {
+            <button type="button" class="secondary" (click)="start(sprint)" [disabled]="busySprintId() === sprint.id">Start</button>
+          }
+          @if (canManageSprints() && sprint.status === 'ACTIVE') {
+            <button type="button" class="secondary" (click)="complete(sprint)" [disabled]="busySprintId() === sprint.id">Complete</button>
+          }
+          @if (canManageSprints() && sprint.status !== 'COMPLETED' && sprint.status !== 'CANCELLED') {
+            <button type="button" class="danger" (click)="cancel(sprint)" [disabled]="busySprintId() === sprint.id">Cancel</button>
+          }
+        </div>
+      </article>
+    } @empty {
+      <div class="notice">No sprints in this group.</div>
+    }
+  </div>
+</ng-template>

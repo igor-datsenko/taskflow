@@ -32,13 +32,17 @@
     </dl>
 
     <nav class="action-row" aria-label="Project sections">
+      <a class="button" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'board']">Board</a>
+      <a class="button secondary" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'boards']">Boards</a>
+      <a class="button secondary" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'sprints']">Sprints</a>
       <a class="button" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'members']">Members</a>
       <a class="button secondary" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'settings']">Settings</a>
     </nav>
 
     <section class="placeholder">
-      <h2>Boards</h2>
-      <p>Boards will appear here in the next stage.</p>
+      <h2>Delivery workspace</h2>
+      <p>Open the board for task flow, manage boards for project views, or plan delivery through sprints.</p>
+      <a class="button secondary" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'board']">Open board</a>
     </section>
   }
 </section>
