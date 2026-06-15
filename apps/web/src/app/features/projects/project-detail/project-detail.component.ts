@@ -5,11 +5,16 @@ import type { OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ProjectsApiService } from '../../../core/api/projects-api.service';
 import type { Project } from '../../../core/models';
+import { BadgeComponent } from '../../../shared/ui/badge/badge.component';
+import { CardComponent } from '../../../shared/ui/card/card.component';
+import { ErrorStateComponent } from '../../../shared/ui/error-state/error-state.component';
+import { LoadingStateComponent } from '../../../shared/ui/loading-state/loading-state.component';
+import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 
 @Component({
   selector: 'tf-project-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [BadgeComponent, CardComponent, CommonModule, ErrorStateComponent, LoadingStateComponent, PageHeaderComponent, RouterLink],
   templateUrl: './project-detail.component.html',
   styleUrl: './project-detail.component.css',
 })

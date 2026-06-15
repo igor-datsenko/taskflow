@@ -5,11 +5,16 @@ import type { OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { WorkspacesApiService } from '../../../core/api/workspaces-api.service';
 import type { Workspace } from '../../../core/models';
+import { BadgeComponent } from '../../../shared/ui/badge/badge.component';
+import { CardComponent } from '../../../shared/ui/card/card.component';
+import { ErrorStateComponent } from '../../../shared/ui/error-state/error-state.component';
+import { LoadingStateComponent } from '../../../shared/ui/loading-state/loading-state.component';
+import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 
 @Component({
   selector: 'tf-workspace-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [BadgeComponent, CardComponent, CommonModule, ErrorStateComponent, LoadingStateComponent, PageHeaderComponent, RouterLink],
   templateUrl: './workspace-detail.component.html',
   styleUrl: './workspace-detail.component.css',
 })

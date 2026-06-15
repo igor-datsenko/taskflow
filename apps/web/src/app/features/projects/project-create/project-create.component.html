@@ -1,56 +1,62 @@
-<section class="form-card" aria-labelledby="create-project-title">
-  <a class="text-link" [routerLink]="['/workspaces', workspaceId, 'projects']">Back to projects</a>
-  <p class="eyebrow">New project</p>
-  <h1 id="create-project-title">Create a project</h1>
+<section class="mx-auto max-w-4xl" aria-labelledby="create-project-title">
+  <a class="mb-5 inline-flex font-sans text-sm font-bold text-tf-ink" [routerLink]="['/workspaces', workspaceId, 'projects']">Back to projects</a>
+  <tf-page-header eyebrow="New project" title="Create a project" description="Create the delivery space that will contain boards, tasks, and sprints." />
 
-  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <label>
-      Name
-      <input type="text" formControlName="name" autocomplete="off" />
-    </label>
-    @if (form.controls.name.touched && form.controls.name.hasError('required')) {
-      <p class="field-error">Project name is required.</p>
-    }
-    @if (form.controls.name.touched && form.controls.name.hasError('minlength')) {
-      <p class="field-error">Project name must be at least 2 characters.</p>
-    }
+  <tf-card>
+    <form class="grid gap-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="grid gap-4 md:grid-cols-[2fr_1fr]">
+        <mat-form-field appearance="outline">
+          <mat-label>Name</mat-label>
+          <input matInput type="text" formControlName="name" autocomplete="off" />
+          @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+            <mat-error>Project name is required.</mat-error>
+          }
+          @if (form.controls.name.touched && form.controls.name.hasError('minlength')) {
+            <mat-error>Project name must be at least 2 characters.</mat-error>
+          }
+        </mat-form-field>
 
-    <label>
-      Key
-      <input type="text" formControlName="key" maxlength="15" autocomplete="off" (input)="normalizeKey()" />
-    </label>
-    @if (form.controls.key.touched && form.controls.key.hasError('required')) {
-      <p class="field-error">Project key is required.</p>
-    }
-    @if (form.controls.key.touched && form.controls.key.hasError('maxlength')) {
-      <p class="field-error">Project key must be 15 characters or fewer.</p>
-    }
-    @if (form.controls.key.touched && form.controls.key.hasError('pattern')) {
-      <p class="field-error">Use only uppercase letters, numbers, and underscores.</p>
-    }
+        <mat-form-field appearance="outline">
+          <mat-label>Key</mat-label>
+          <input matInput type="text" formControlName="key" maxlength="15" autocomplete="off" (input)="normalizeKey()" />
+          @if (form.controls.key.touched && form.controls.key.hasError('required')) {
+            <mat-error>Project key is required.</mat-error>
+          }
+          @if (form.controls.key.touched && form.controls.key.hasError('maxlength')) {
+            <mat-error>Project key must be 15 characters or fewer.</mat-error>
+          }
+          @if (form.controls.key.touched && form.controls.key.hasError('pattern')) {
+            <mat-error>Use uppercase letters, numbers, and underscores.</mat-error>
+          }
+        </mat-form-field>
+      </div>
 
-    <label>
-      Description
-      <textarea rows="4" formControlName="description"></textarea>
-    </label>
+      <mat-form-field appearance="outline">
+        <mat-label>Description</mat-label>
+        <textarea matInput rows="4" formControlName="description"></textarea>
+        @if (form.controls.description.touched && form.controls.description.hasError('maxlength')) {
+          <mat-error>Description must be 1000 characters or fewer.</mat-error>
+        }
+      </mat-form-field>
 
-    <div class="inline-fields">
-      <label>
-        Color
-        <input type="text" formControlName="color" placeholder="#2563eb" />
-      </label>
-      <label>
-        Icon
-        <input type="text" formControlName="icon" placeholder="rocket" />
-      </label>
-    </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <mat-form-field appearance="outline">
+          <mat-label>Color</mat-label>
+          <input matInput type="text" formControlName="color" placeholder="#2563eb" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Icon</mat-label>
+          <input matInput type="text" formControlName="icon" placeholder="rocket" />
+        </mat-form-field>
+      </div>
 
-    @if (errorMessage()) {
-      <p class="form-error" role="alert">{{ errorMessage() }}</p>
-    }
+      @if (errorMessage()) {
+        <p class="m-0 font-sans text-sm text-tf-danger" role="alert">{{ errorMessage() }}</p>
+      }
 
-    <button type="submit" [disabled]="isSubmitting()">
-      {{ isSubmitting() ? 'Creating...' : 'Create project' }}
-    </button>
-  </form>
+      <div>
+        <tf-button type="submit" [loading]="isSubmitting()">Create project</tf-button>
+      </div>
+    </form>
+  </tf-card>
 </section>

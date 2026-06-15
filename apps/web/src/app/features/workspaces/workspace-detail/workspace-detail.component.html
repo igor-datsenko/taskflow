@@ -1,47 +1,44 @@
-<section class="page-card" aria-labelledby="workspace-title">
-  <a class="text-link" routerLink="/workspaces">Back to workspaces</a>
+<section aria-labelledby="workspace-title">
+  <a class="mb-5 inline-flex font-sans text-sm font-bold text-tf-ink" routerLink="/workspaces">Back to workspaces</a>
 
   @if (isLoading()) {
-    <p class="muted">Loading workspace...</p>
+    <tf-loading-state label="Loading workspace..." />
   } @else if (errorMessage()) {
-    <div class="notice error" role="alert">
-      <p>{{ errorMessage() }}</p>
-      <button type="button" (click)="loadWorkspace()">Retry</button>
-    </div>
+    <tf-error-state title="Workspace unavailable" [message]="errorMessage()" (retry)="loadWorkspace()" />
   } @else if (workspace) {
-    <div class="page-header">
-      <div>
-        <p class="eyebrow">{{ workspace.currentUserRole }}</p>
-        <h1 id="workspace-title">{{ workspace.name }}</h1>
-        <p class="muted">Slug: {{ workspace.slug }}</p>
-      </div>
+    <tf-page-header [eyebrow]="workspace.currentUserRole" [title]="workspace.name" [description]="workspace.description || 'No description yet.'">
+      <a actions class="inline-flex min-h-11 items-center rounded-full bg-tf-ink px-5 py-2.5 font-sans text-sm font-bold text-[#fffaf0] no-underline shadow-tf-soft" [routerLink]="['/workspaces', workspace.id, 'settings']">Settings</a>
+    </tf-page-header>
+
+    <div class="grid gap-4 lg:grid-cols-[1fr_22rem]">
+      <tf-card>
+        <div class="flex flex-wrap gap-3" aria-label="Workspace sections">
+          <a class="rounded-full bg-tf-primary px-4 py-2 font-sans text-sm font-bold text-[#fffaf0] no-underline" [routerLink]="['/workspaces', workspace.id, 'projects']">Projects</a>
+          <a class="rounded-full border border-tf-border px-4 py-2 font-sans text-sm font-bold text-tf-ink no-underline" [routerLink]="['/workspaces', workspace.id, 'members']">Members</a>
+          <a class="rounded-full border border-tf-border px-4 py-2 font-sans text-sm font-bold text-tf-ink no-underline" [routerLink]="['/workspaces', workspace.id, 'invitations']">Invitations</a>
+        </div>
+
+        <div class="mt-8 rounded-tf-lg border border-tf-border bg-white/35 p-5">
+          <h2 class="m-0 text-2xl tracking-[-0.04em]">Projects</h2>
+          <p class="font-sans text-sm text-tf-muted">Projects organize boards, tasks, and sprints inside this workspace.</p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <a class="rounded-full border border-tf-border px-4 py-2 font-sans text-sm font-bold text-tf-ink no-underline" [routerLink]="['/workspaces', workspace.id, 'projects']">View projects</a>
+            @if (canCreateProject) {
+              <a class="rounded-full bg-tf-primary px-4 py-2 font-sans text-sm font-bold text-[#fffaf0] no-underline" [routerLink]="['/workspaces', workspace.id, 'projects', 'new']">Create project</a>
+            }
+          </div>
+        </div>
+      </tf-card>
+
+      <tf-card>
+        <tf-badge>{{ workspace.slug }}</tf-badge>
+        <dl class="mt-5 grid gap-3 font-sans text-sm">
+          <div class="flex justify-between gap-4"><dt class="text-tf-muted">Members</dt><dd class="m-0 font-bold">{{ workspace.membersCount }}</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-tf-muted">Projects</dt><dd class="m-0 font-bold">{{ workspace.projectsCount }}</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-tf-muted">Created</dt><dd class="m-0 font-bold">{{ workspace.createdAt | date: 'mediumDate' }}</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-tf-muted">Updated</dt><dd class="m-0 font-bold">{{ workspace.updatedAt | date: 'mediumDate' }}</dd></div>
+        </dl>
+      </tf-card>
     </div>
-
-    <p class="description">{{ workspace.description || 'No description yet.' }}</p>
-
-    <dl class="facts">
-      <div><dt>Members</dt><dd>{{ workspace.membersCount }}</dd></div>
-      <div><dt>Projects</dt><dd>{{ workspace.projectsCount }}</dd></div>
-      <div><dt>Created</dt><dd>{{ workspace.createdAt | date: 'mediumDate' }}</dd></div>
-      <div><dt>Updated</dt><dd>{{ workspace.updatedAt | date: 'mediumDate' }}</dd></div>
-    </dl>
-
-    <nav class="action-row" aria-label="Workspace sections">
-      <a class="button" [routerLink]="['/workspaces', workspace.id, 'projects']">Projects</a>
-      <a class="button" [routerLink]="['/workspaces', workspace.id, 'members']">Members</a>
-      <a class="button" [routerLink]="['/workspaces', workspace.id, 'invitations']">Invitations</a>
-      <a class="button secondary" [routerLink]="['/workspaces', workspace.id, 'settings']">Settings</a>
-    </nav>
-
-    <section class="placeholder">
-      <h2>Projects</h2>
-      <p>Projects organize future boards, tasks, comments, attachments, and activity logs inside this workspace.</p>
-      <div class="action-row">
-        <a class="button secondary" [routerLink]="['/workspaces', workspace.id, 'projects']">View projects</a>
-        @if (canCreateProject) {
-          <a class="button" [routerLink]="['/workspaces', workspace.id, 'projects', 'new']">Create project</a>
-        }
-      </div>
-    </section>
   }
 </section>

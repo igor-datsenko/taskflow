@@ -6,11 +6,17 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ProjectsApiService } from '../../../core/api/projects-api.service';
 import { WorkspacesApiService } from '../../../core/api/workspaces-api.service';
 import type { ProjectSummary, Workspace } from '../../../core/models';
+import { BadgeComponent } from '../../../shared/ui/badge/badge.component';
+import { CardComponent } from '../../../shared/ui/card/card.component';
+import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
+import { ErrorStateComponent } from '../../../shared/ui/error-state/error-state.component';
+import { LoadingStateComponent } from '../../../shared/ui/loading-state/loading-state.component';
+import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 
 @Component({
   selector: 'tf-project-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [BadgeComponent, CardComponent, CommonModule, EmptyStateComponent, ErrorStateComponent, LoadingStateComponent, PageHeaderComponent, RouterLink],
   templateUrl: './project-list.component.html',
   styleUrl: './project-list.component.css',
 })

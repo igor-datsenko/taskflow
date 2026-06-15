@@ -1,38 +1,42 @@
-<div class="app-shell">
-  <header class="header">
-    <a class="brand" routerLink="/" aria-label="TaskFlow home">TaskFlow</a>
+@if (isAuthenticated()) {
+  <div class="min-h-screen bg-transparent text-tf-ink">
+    <div class="fixed inset-y-0 left-0 z-30 hidden md:block">
+      <tf-sidebar
+        [workspaceId]="currentWorkspaceId()"
+        [projectId]="currentProjectId()"
+        [workspaceName]="currentWorkspaceName()"
+        [projectName]="currentProjectName()"
+      />
+    </div>
 
-    <nav class="nav" aria-label="Primary navigation">
-      @if (isAuthenticated()) {
-        <a routerLink="/dashboard">Dashboard</a>
-        <a routerLink="/workspaces">Workspaces</a>
-        @if (currentWorkspaceId()) {
-          <a [routerLink]="['/workspaces', currentWorkspaceId()]">Current workspace</a>
-          <a [routerLink]="['/workspaces', currentWorkspaceId(), 'projects']">Projects</a>
-        }
-        @if (currentWorkspaceId() && currentProjectId()) {
-          <a [routerLink]="['/workspaces', currentWorkspaceId(), 'projects', currentProjectId()]">Current project</a>
-        }
-      }
-
-    </nav>
-
-    @if (isAuthenticated()) {
-      <div class="account">
-        <span class="user-email">{{ currentUser()?.email }}</span>
-        <button type="button" class="link-button" (click)="logout()" [disabled]="isLoggingOut">
-          {{ isLoggingOut ? 'Logging out...' : 'Logout' }}
-        </button>
-      </div>
-    } @else {
-      <div class="account">
-        <a routerLink="/login">Login</a>
-        <a routerLink="/register">Register</a>
+    @if (isSidebarOpen()) {
+      <div class="fixed inset-0 z-40 bg-tf-ink/35 md:hidden" (click)="closeSidebar()" aria-hidden="true"></div>
+      <div class="fixed inset-y-0 left-0 z-50 md:hidden">
+        <tf-sidebar
+          [workspaceId]="currentWorkspaceId()"
+          [projectId]="currentProjectId()"
+          [workspaceName]="currentWorkspaceName()"
+          [projectName]="currentProjectName()"
+          (closeRequested)="closeSidebar()"
+        />
       </div>
     }
-  </header>
 
-  <main class="main">
+    <div class="md:pl-72">
+      <tf-topbar
+        [title]="pageTitle()"
+        [userEmail]="currentUser()?.email ?? null"
+        [isLoggingOut]="isLoggingOut"
+        (menuRequested)="openSidebar()"
+        (logoutRequested)="logout()"
+      />
+      <main class="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-8">
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+} @else {
+  <main class="grid min-h-screen place-items-center px-4 py-10">
     <router-outlet />
   </main>
-</div>
+}

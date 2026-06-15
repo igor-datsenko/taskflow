@@ -1,10 +1,39 @@
+@import '@angular/material/prebuilt-themes/azure-blue.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
-  --tf-ink: #18211b;
-  --tf-muted: #647067;
-  --tf-surface: rgba(255, 252, 245, 0.9);
-  --tf-border: rgba(24, 33, 27, 0.14);
-  --tf-accent: #c66a3d;
-  --tf-bg: #f3ead8;
+  --tf-color-ink: #18211b;
+  --tf-color-muted: #647067;
+  --tf-color-surface: rgb(255 252 245 / 0.9);
+  --tf-color-surface-solid: #fffaf0;
+  --tf-color-border: rgb(24 33 27 / 0.14);
+  --tf-color-primary: #1f6f4a;
+  --tf-color-secondary: #c66a3d;
+  --tf-color-success: #1f7a4d;
+  --tf-color-warning: #b7791f;
+  --tf-color-danger: #b42318;
+  --tf-color-bg: #f3ead8;
+  --tf-space-xs: 0.5rem;
+  --tf-space-sm: 0.75rem;
+  --tf-space-md: 1rem;
+  --tf-space-lg: 1.5rem;
+  --tf-space-xl: 2rem;
+  --tf-radius-sm: 0.75rem;
+  --tf-radius-md: 1rem;
+  --tf-radius-lg: 1.5rem;
+  --tf-ink: var(--tf-color-ink);
+  --tf-muted: var(--tf-color-muted);
+  --tf-surface: var(--tf-color-surface);
+  --tf-border: var(--tf-color-border);
+  --tf-accent: var(--tf-color-secondary);
+  --tf-bg: var(--tf-color-bg);
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
@@ -18,10 +47,21 @@ body {
 }
 
 body {
-  color: var(--tf-ink);
+  color: var(--tf-color-ink);
   font-family: Georgia, 'Times New Roman', serif;
   background:
-    radial-gradient(circle at 14% 12%, rgba(198, 106, 61, 0.22), transparent 28rem),
-    radial-gradient(circle at 86% 16%, rgba(65, 115, 84, 0.22), transparent 24rem),
-    linear-gradient(135deg, #fff8eb 0%, var(--tf-bg) 55%, #dfcdae 100%);
+    radial-gradient(circle at 14% 12%, rgb(198 106 61 / 0.22), transparent 28rem),
+    radial-gradient(circle at 86% 16%, rgb(65 115 84 / 0.22), transparent 24rem),
+    linear-gradient(135deg, #fff8eb 0%, var(--tf-color-bg) 55%, #dfcdae 100%);
 }
+
+a {
+  color: inherit;
+}
+
+.mat-mdc-snack-bar-container.tf-snackbar-success { --mdc-snackbar-container-color: var(--tf-color-success); }
+.mat-mdc-snack-bar-container.tf-snackbar-error { --mdc-snackbar-container-color: var(--tf-color-danger); }
+.mat-mdc-snack-bar-container.tf-snackbar-warning { --mdc-snackbar-container-color: var(--tf-color-warning); }
+.mat-mdc-snack-bar-container.tf-snackbar-info { --mdc-snackbar-container-color: var(--tf-color-primary); }
+.mat-mdc-snack-bar-container .mat-mdc-snack-bar-label { color: #fffaf0; }
+.mat-mdc-snack-bar-container .mat-mdc-button { color: #fffaf0 !important; }

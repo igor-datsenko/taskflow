@@ -2,16 +2,21 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthApiService } from '../../../core/api/auth-api.service';
 import { AuthStateService } from '../../../core/auth/auth-state.service';
 import type { RegisterRequest } from '../../../core/models';
+import { NotificationService } from '../../../shared/services/notification.service';
+import { ButtonComponent } from '../../../shared/ui/button/button.component';
+import { CardComponent } from '../../../shared/ui/card/card.component';
 
 @Component({
   selector: 'tf-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [ButtonComponent, CardComponent, CommonModule, MatFormFieldModule, MatInputModule, ReactiveFormsModule, RouterLink],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css',
 })
@@ -19,6 +24,7 @@ export class RegisterComponent {
   private readonly authApi = inject(AuthApiService);
   private readonly authState = inject(AuthStateService);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly notifications = inject(NotificationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -48,10 +54,12 @@ export class RegisterComponent {
     ).subscribe({
       next: (response) => {
         this.authState.setAuth(response);
+        this.notifications.success('Account created.');
         void this.router.navigateByUrl(this.getReturnUrl());
       },
       error: (error: unknown) => {
         this.errorMessage = this.toErrorMessage(error);
+        this.notifications.error(this.errorMessage);
       },
     });
   }

@@ -8,11 +8,37 @@ This repository contains the monorepo foundation, authentication infrastructure,
 
 - Monorepo: npm workspaces
 - Backend: NestJS, TypeScript, Prisma
-- Frontend: Angular and TypeScript
+- Frontend: Angular, Angular Material, Tailwind CSS, and TypeScript
 - Database: PostgreSQL via Docker Compose
 - Shared contracts: TypeScript package
 - Tooling: ESLint, Prettier, EditorConfig
 - API documentation: Swagger/OpenAPI
+
+## UI Foundation
+
+The web app uses Angular standalone components with a split UI strategy:
+
+- Angular Material: dialogs, menus, form fields, inputs, snackbars, progress indicators, and other complex interaction components.
+- Tailwind CSS: layout, spacing, responsive behavior, cards, board surfaces, typography, and color utilities.
+
+Shared UI components live under `apps/web/src/app/shared/ui`:
+
+- `button`: variant button with `primary`, `secondary`, `danger`, and `ghost` styles plus loading/disabled states.
+- `card`: reusable surface for workspaces, projects, tasks, and sprint cards.
+- `badge`: compact status/key/role label.
+- `page-header`: consistent page title, eyebrow, description, and action slot.
+- `empty-state`: reusable no-data state with optional action content.
+- `loading-state`: Material spinner based loading state.
+- `error-state`: retryable error display.
+- `confirm-dialog`: Material dialog for destructive confirmations.
+
+Application layout components live under `apps/web/src/app/layout`:
+
+- `app-shell`: authenticated application frame.
+- `sidebar`: responsive workspace/project navigation with active route highlighting.
+- `topbar`: page title, current user menu, and future search/notifications/profile extension point.
+
+Design tokens are centralized in `apps/web/src/app/shared/ui/theme-tokens.ts`, exposed as CSS custom properties in `apps/web/src/styles.css`, and mapped into `tailwind.config.js` for future theme expansion. `ThemeService` currently applies the persisted light theme and keeps a dark-mode entry point ready for later implementation.
 
 ## Repository Structure
 

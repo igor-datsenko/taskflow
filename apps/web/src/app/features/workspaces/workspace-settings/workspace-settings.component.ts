@@ -7,6 +7,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { WorkspacesApiService } from '../../../core/api/workspaces-api.service';
 import type { UpdateWorkspaceRequest, Workspace } from '../../../core/models';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
+import { NotificationService } from '../../../shared/services/notification.service';
 
 @Component({
   selector: 'tf-workspace-settings',
@@ -17,6 +19,8 @@ import type { UpdateWorkspaceRequest, Workspace } from '../../../core/models';
 })
 export class WorkspaceSettingsComponent implements  OnInit {
   private readonly formBuilder = inject(FormBuilder);
+  private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly notifications = inject(NotificationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly workspacesApi = inject(WorkspacesApiService);
@@ -91,9 +95,11 @@ export class WorkspaceSettingsComponent implements  OnInit {
       next: (workspace) => {
         this.workspace.set(workspace);
         this.successMessage.set('Workspace settings saved.');
+        this.notifications.success('Workspace settings saved.');
       },
       error: (error: unknown) => {
         this.errorMessage.set(this.toErrorMessage(error, 'save'));
+        this.notifications.error(this.errorMessage());
       },
     });
   }
@@ -108,18 +114,31 @@ export class WorkspaceSettingsComponent implements  OnInit {
       return;
     }
 
-    this.isDeleting.set(true);
-    this.workspacesApi.deleteWorkspace(workspace.id).pipe(
-      finalize(() => {
-        this.isDeleting.set(false);
-      }),
-    ).subscribe({
-      next: () => {
-        void this.router.navigate(['/workspaces']);
-      },
-      error: (error: unknown) => {
-        this.errorMessage.set(this.toErrorMessage(error, 'delete'));
-      },
+    this.confirmDialog.confirm({
+      title: 'Delete workspace?',
+      message: `This permanently deletes ${workspace.name}. This action cannot be undone.`,
+      confirmLabel: 'Delete workspace',
+      destructive: true,
+    }).subscribe((confirmed) => {
+      if (!confirmed) {
+        return;
+      }
+
+      this.isDeleting.set(true);
+      this.workspacesApi.deleteWorkspace(workspace.id).pipe(
+        finalize(() => {
+          this.isDeleting.set(false);
+        }),
+      ).subscribe({
+        next: () => {
+          this.notifications.success('Workspace deleted.');
+          void this.router.navigate(['/workspaces']);
+        },
+        error: (error: unknown) => {
+          this.errorMessage.set(this.toErrorMessage(error, 'delete'));
+          this.notifications.error(this.errorMessage());
+        },
+      });
     });
   }
 

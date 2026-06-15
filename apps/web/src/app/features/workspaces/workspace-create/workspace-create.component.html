@@ -1,31 +1,32 @@
-<section class="form-card" aria-labelledby="create-workspace-title">
-  <a class="text-link" routerLink="/workspaces">Back to workspaces</a>
-  <p class="eyebrow">New workspace</p>
-  <h1 id="create-workspace-title">Create a workspace</h1>
+<section class="mx-auto max-w-3xl" aria-labelledby="create-workspace-title">
+  <a class="mb-5 inline-flex font-sans text-sm font-bold text-tf-ink" routerLink="/workspaces">Back to workspaces</a>
+  <tf-page-header eyebrow="New workspace" title="Create a workspace" description="Set up a home for projects, boards, and delivery planning." />
 
-  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <label>
-      Name
-      <input type="text" formControlName="name" autocomplete="off" />
-    </label>
-    @if (form.controls.name.touched && form.controls.name.hasError('required')) {
-      <p class="field-error">Workspace name is required.</p>
-    }
-    @if (form.controls.name.touched && form.controls.name.hasError('minlength')) {
-      <p class="field-error">Workspace name must be at least 2 characters.</p>
-    }
+  <tf-card>
+    <form class="grid gap-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>Name</mat-label>
+        <input matInput type="text" formControlName="name" autocomplete="off" />
+        @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+          <mat-error>Workspace name is required.</mat-error>
+        }
+        @if (form.controls.name.touched && form.controls.name.hasError('minlength')) {
+          <mat-error>Workspace name must be at least 2 characters.</mat-error>
+        }
+      </mat-form-field>
 
-    <label>
-      Description
-      <textarea rows="4" formControlName="description"></textarea>
-    </label>
+      <mat-form-field appearance="outline">
+        <mat-label>Description</mat-label>
+        <textarea matInput rows="4" formControlName="description"></textarea>
+      </mat-form-field>
 
-    @if (errorMessage()) {
-      <p class="form-error" role="alert">{{ errorMessage() }}</p>
-    }
+      @if (errorMessage()) {
+        <p class="m-0 font-sans text-sm text-tf-danger" role="alert">{{ errorMessage() }}</p>
+      }
 
-    <button type="submit" [disabled]="isSubmitting()">
-      {{ isSubmitting() ? 'Creating...' : 'Create workspace' }}
-    </button>
-  </form>
+      <div>
+        <tf-button type="submit" [loading]="isSubmitting()">Create workspace</tf-button>
+      </div>
+    </form>
+  </tf-card>
 </section>

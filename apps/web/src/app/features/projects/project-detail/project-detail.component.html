@@ -1,48 +1,49 @@
-<section class="page-card" aria-labelledby="project-title">
-  <a class="text-link" [routerLink]="['/workspaces', workspaceId, 'projects']">Back to projects</a>
+<section aria-labelledby="project-title">
+  <a class="mb-5 inline-flex font-sans text-sm font-bold text-tf-ink" [routerLink]="['/workspaces', workspaceId, 'projects']">Back to projects</a>
 
   @if (isLoading()) {
-    <p class="muted">Loading project...</p>
+    <tf-loading-state label="Loading project..." />
   } @else if (errorMessage()) {
-    <div class="notice error" role="alert">
-      <p>{{ errorMessage() }}</p>
-      <button type="button" (click)="loadProject()">Retry</button>
-    </div>
+    <tf-error-state title="Project unavailable" [message]="errorMessage()" (retry)="loadProject()" />
   } @else if (project()) {
-    <div class="page-header">
-      <div>
-        <p class="eyebrow">{{ project()?.currentUserRole }}</p>
-        <h1 id="project-title">{{ project()?.name }}</h1>
-        <p class="muted">Key: {{ project()?.key }}</p>
-      </div>
-      @if (project()?.color || project()?.icon) {
-        <div class="project-mark" [style.background]="project()?.color || null">
-          {{ project()?.icon || project()?.key?.slice(0, 2) }}
+    <tf-page-header [eyebrow]="project()?.currentUserRole || ''" [title]="project()?.name || 'Project'" [description]="project()?.description || 'No description yet.'">
+      <a actions class="inline-flex min-h-11 items-center rounded-full bg-tf-ink px-5 py-2.5 font-sans text-sm font-bold text-[#fffaf0] no-underline shadow-tf-soft" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'settings']">Settings</a>
+    </tf-page-header>
+
+    <div class="grid gap-4 lg:grid-cols-[1fr_22rem]">
+      <tf-card>
+        <div class="flex flex-wrap gap-3" aria-label="Project sections">
+          <a class="rounded-full bg-tf-primary px-4 py-2 font-sans text-sm font-bold text-[#fffaf0] no-underline" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'board']">Board</a>
+          <a class="rounded-full border border-tf-border px-4 py-2 font-sans text-sm font-bold text-tf-ink no-underline" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'boards']">Boards</a>
+          <a class="rounded-full border border-tf-border px-4 py-2 font-sans text-sm font-bold text-tf-ink no-underline" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'sprints']">Sprints</a>
+          <a class="rounded-full border border-tf-border px-4 py-2 font-sans text-sm font-bold text-tf-ink no-underline" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'members']">Members</a>
         </div>
-      }
+
+        <div class="mt-8 rounded-tf-lg border border-tf-border bg-white/35 p-5">
+          <h2 class="m-0 text-2xl tracking-[-0.04em]">Delivery workspace</h2>
+          <p class="font-sans text-sm text-tf-muted">Open the board for task flow, manage project views, or plan delivery through sprints.</p>
+          <a class="mt-4 inline-flex rounded-full bg-tf-primary px-4 py-2 font-sans text-sm font-bold text-[#fffaf0] no-underline" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'board']">Open board</a>
+        </div>
+      </tf-card>
+
+      <tf-card>
+        <div class="flex items-center gap-3">
+          @if (project()?.color || project()?.icon) {
+            <div class="grid size-14 place-items-center rounded-tf-md font-sans font-black text-[#fffaf0]" [style.background]="project()?.color || null">
+              {{ project()?.icon || project()?.key?.slice(0, 2) }}
+            </div>
+          }
+          <div>
+            <tf-badge variant="primary">{{ project()?.key }}</tf-badge>
+            <p class="mt-2 font-sans text-sm text-tf-muted">{{ project()?.isArchived ? 'Archived' : 'Active' }}</p>
+          </div>
+        </div>
+        <dl class="mt-5 grid gap-3 font-sans text-sm">
+          <div class="flex justify-between gap-4"><dt class="text-tf-muted">Role</dt><dd class="m-0 font-bold">{{ project()?.currentUserRole }}</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-tf-muted">Members</dt><dd class="m-0 font-bold">{{ project()?.membersCount }}</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-tf-muted">Updated</dt><dd class="m-0 font-bold">{{ project()?.updatedAt | date: 'mediumDate' }}</dd></div>
+        </dl>
+      </tf-card>
     </div>
-
-    <p class="description">{{ project()?.description || 'No description yet.' }}</p>
-
-    <dl class="facts">
-      <div><dt>Role</dt><dd>{{ project()?.currentUserRole }}</dd></div>
-      <div><dt>Members</dt><dd>{{ project()?.membersCount }}</dd></div>
-      <div><dt>Status</dt><dd>{{ project()?.isArchived ? 'Archived' : 'Active' }}</dd></div>
-      <div><dt>Updated</dt><dd>{{ project()?.updatedAt | date: 'mediumDate' }}</dd></div>
-    </dl>
-
-    <nav class="action-row" aria-label="Project sections">
-      <a class="button" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'board']">Board</a>
-      <a class="button secondary" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'boards']">Boards</a>
-      <a class="button secondary" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'sprints']">Sprints</a>
-      <a class="button" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'members']">Members</a>
-      <a class="button secondary" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'settings']">Settings</a>
-    </nav>
-
-    <section class="placeholder">
-      <h2>Delivery workspace</h2>
-      <p>Open the board for task flow, manage boards for project views, or plan delivery through sprints.</p>
-      <a class="button secondary" [routerLink]="['/workspaces', workspaceId, 'projects', projectId, 'board']">Open board</a>
-    </section>
   }
 </section>

@@ -7,6 +7,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ProjectsApiService } from '../../../core/api/projects-api.service';
 import type { Project, UpdateProjectRequest } from '../../../core/models';
+import { ConfirmDialogService } from '../../../shared/services/confirm-dialog.service';
+import { NotificationService } from '../../../shared/services/notification.service';
 
 @Component({
   selector: 'tf-project-settings',
@@ -17,6 +19,8 @@ import type { Project, UpdateProjectRequest } from '../../../core/models';
 })
 export class ProjectSettingsComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
+  private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly notifications = inject(NotificationService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly projectsApi = inject(ProjectsApiService);
@@ -94,9 +98,11 @@ export class ProjectSettingsComponent implements OnInit {
       next: (project) => {
         this.project.set(project);
         this.successMessage.set('Project settings saved.');
+        this.notifications.success('Project settings saved.');
       },
       error: (error: unknown) => {
         this.errorMessage.set(this.toErrorMessage(error, 'save'));
+        this.notifications.error(this.errorMessage());
       },
     });
   }
@@ -110,18 +116,31 @@ export class ProjectSettingsComponent implements OnInit {
       return;
     }
 
-    this.isArchiving.set(true);
-    this.projectsApi.archiveProject(this.workspaceId, project.id).pipe(
-      finalize(() => {
-        this.isArchiving.set(false);
-      }),
-    ).subscribe({
-      next: () => {
-        void this.router.navigate(['/workspaces', this.workspaceId, 'projects']);
-      },
-      error: (error: unknown) => {
-        this.errorMessage.set(this.toErrorMessage(error, 'archive'));
-      },
+    this.confirmDialog.confirm({
+      title: 'Archive project?',
+      message: `This archives ${project.name} and removes it from active work.`,
+      confirmLabel: 'Archive project',
+      destructive: true,
+    }).subscribe((confirmed) => {
+      if (!confirmed) {
+        return;
+      }
+
+      this.isArchiving.set(true);
+      this.projectsApi.archiveProject(this.workspaceId, project.id).pipe(
+        finalize(() => {
+          this.isArchiving.set(false);
+        }),
+      ).subscribe({
+        next: () => {
+          this.notifications.success('Project archived.');
+          void this.router.navigate(['/workspaces', this.workspaceId, 'projects']);
+        },
+        error: (error: unknown) => {
+          this.errorMessage.set(this.toErrorMessage(error, 'archive'));
+          this.notifications.error(this.errorMessage());
+        },
+      });
     });
   }
 

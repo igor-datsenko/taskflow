@@ -5,11 +5,17 @@ import type { OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WorkspacesApiService } from '../../../core/api/workspaces-api.service';
 import type { WorkspaceSummary } from '../../../core/models';
+import { BadgeComponent } from '../../../shared/ui/badge/badge.component';
+import { CardComponent } from '../../../shared/ui/card/card.component';
+import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
+import { ErrorStateComponent } from '../../../shared/ui/error-state/error-state.component';
+import { LoadingStateComponent } from '../../../shared/ui/loading-state/loading-state.component';
+import { PageHeaderComponent } from '../../../shared/ui/page-header/page-header.component';
 
 @Component({
   selector: 'tf-workspace-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [BadgeComponent, CardComponent, CommonModule, EmptyStateComponent, ErrorStateComponent, LoadingStateComponent, PageHeaderComponent, RouterLink],
   templateUrl: './workspace-list.component.html',
   styleUrl: './workspace-list.component.css',
 })
@@ -20,16 +26,13 @@ export class WorkspaceListComponent implements OnInit {
   isLoading = signal(false);
   errorMessage = signal('');
 
-  constructor() {
-  }
-
   ngOnInit(): void {
     this.loadWorkspaces();
   }
 
   loadWorkspaces(): void {
-    this.isLoading.set(true)
-    this.errorMessage.set('')
+    this.isLoading.set(true);
+    this.errorMessage.set('');
 
     this.workspacesApi.getWorkspaces().subscribe({
       next: (workspaces) => {
