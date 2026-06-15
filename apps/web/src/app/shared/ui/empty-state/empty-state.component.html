@@ -1,0 +1,15 @@
+<section class="rounded-tf-lg border border-dashed border-tf-border bg-white/35 p-8 text-center" role="status">
+  <p class="m-0 text-2xl font-bold tracking-[-0.04em] text-tf-ink">{{ title() }}</p>
+  @if (description()) {
+    <p class="mx-auto mt-3 max-w-xl font-sans text-tf-muted">{{ description() }}</p>
+  }
+  @if (actionLabel()) {
+    <div class="mt-5 flex justify-center">
+      <tf-button type="button" (click)="action.emit()">{{ actionLabel() }}</tf-button>
+    </div>
+  } @else {
+    <div class="mt-5 flex justify-center">
+      <ng-content />
+    </div>
+  }
+</section>

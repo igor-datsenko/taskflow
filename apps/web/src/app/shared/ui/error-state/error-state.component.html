@@ -1,0 +1,7 @@
+<section class="rounded-tf-lg border border-tf-danger/30 bg-red-50/70 p-6" role="alert">
+  <p class="m-0 text-xl font-bold tracking-[-0.03em] text-tf-danger">{{ title() }}</p>
+  <p class="mt-2 font-sans text-sm text-tf-ink">{{ message() }}</p>
+  <div class="mt-4">
+    <tf-button type="button" variant="danger" (click)="retry.emit()">{{ retryLabel() }}</tf-button>
+  </div>
+</section>

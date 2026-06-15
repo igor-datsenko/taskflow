@@ -1,0 +1,12 @@
+<span
+  class="inline-flex w-max items-center rounded-full px-3 py-1 font-sans text-xs font-bold uppercase tracking-[0.12em]"
+  [ngClass]="{
+    'bg-tf-primary text-[#fffaf0]': variant() === 'primary',
+    'bg-tf-success text-[#fffaf0]': variant() === 'success',
+    'bg-tf-warning text-[#fffaf0]': variant() === 'warning',
+    'bg-tf-danger text-[#fffaf0]': variant() === 'danger',
+    'border border-tf-border bg-white/50 text-tf-muted': variant() === 'neutral'
+  }"
+>
+  <ng-content />
+</span>

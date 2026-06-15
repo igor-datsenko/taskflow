@@ -1,0 +1,25 @@
+<header class="sticky top-0 z-20 flex min-h-16 items-center justify-between gap-4 border-b border-tf-border bg-[#fff8eb]/80 px-4 backdrop-blur-xl md:px-6">
+  <div class="flex min-w-0 items-center gap-3">
+    <button type="button" class="rounded-tf-md border border-tf-border bg-white/60 px-3 py-2 font-sans text-sm font-bold md:hidden" (click)="menuRequested.emit()" aria-label="Open navigation">
+      Menu
+    </button>
+    <div class="min-w-0">
+      <p class="m-0 truncate text-xl font-bold tracking-[-0.04em] text-tf-ink">{{ title() }}</p>
+      <p class="m-0 hidden font-sans text-xs text-tf-muted sm:block">Search, notifications, and profile actions can attach here.</p>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-2">
+    @if (userEmail()) {
+      <button mat-button [matMenuTriggerFor]="profileMenu" type="button" class="max-w-52 truncate" aria-label="Open profile menu">
+        {{ userEmail() }}
+      </button>
+      <mat-menu #profileMenu="matMenu">
+        <a mat-menu-item routerLink="/workspaces">Workspaces</a>
+        <button mat-menu-item type="button" (click)="logoutRequested.emit()" [disabled]="isLoggingOut()">
+          {{ isLoggingOut() ? 'Logging out...' : 'Logout' }}
+        </button>
+      </mat-menu>
+    }
+  </div>
+</header>

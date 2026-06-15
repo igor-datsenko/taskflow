@@ -1,0 +1,45 @@
+<aside class="flex h-full w-72 flex-col border-r border-tf-border bg-[#fff8eb]/90 p-5 backdrop-blur-xl" aria-label="Application navigation">
+  <a routerLink="/" class="mb-8 text-2xl font-black tracking-[-0.06em] text-tf-ink" (click)="closeRequested.emit()">TaskFlow</a>
+
+  <div class="mb-6 rounded-tf-lg border border-tf-border bg-white/45 p-4">
+    <p class="m-0 font-sans text-xs font-bold uppercase tracking-[0.14em] text-tf-secondary">Workspace</p>
+    <p class="mt-2 truncate text-lg font-bold tracking-[-0.04em] text-tf-ink">{{ workspaceName() || 'All workspaces' }}</p>
+    @if (projectName()) {
+      <p class="mt-1 truncate font-sans text-sm text-tf-muted">{{ projectName() }}</p>
+    }
+  </div>
+
+  <nav class="grid gap-6" aria-label="Sidebar navigation">
+    <section>
+      <p class="mb-2 font-sans text-xs font-bold uppercase tracking-[0.14em] text-tf-muted">Workspace</p>
+      <div class="grid gap-1">
+        @for (item of workspaceItems(); track item.label) {
+          <a
+            [routerLink]="item.route"
+            [routerLinkActiveOptions]="{ exact: item.exact === true }"
+            routerLinkActive="bg-tf-ink text-[#fffaf0]"
+            class="rounded-tf-md px-3 py-2.5 font-sans text-sm font-bold text-tf-muted transition hover:bg-white/60 hover:text-tf-ink"
+            (click)="closeRequested.emit()"
+          >{{ item.label }}</a>
+        }
+      </div>
+    </section>
+
+    @if (projectItems().length) {
+      <section>
+        <p class="mb-2 font-sans text-xs font-bold uppercase tracking-[0.14em] text-tf-muted">Project</p>
+        <div class="grid gap-1">
+          @for (item of projectItems(); track item.label) {
+            <a
+              [routerLink]="item.route"
+              [routerLinkActiveOptions]="{ exact: item.exact === true }"
+              routerLinkActive="bg-tf-ink text-[#fffaf0]"
+              class="rounded-tf-md px-3 py-2.5 font-sans text-sm font-bold text-tf-muted transition hover:bg-white/60 hover:text-tf-ink"
+              (click)="closeRequested.emit()"
+            >{{ item.label }}</a>
+          }
+        </div>
+      </section>
+    }
+  </nav>
+</aside>

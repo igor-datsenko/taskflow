@@ -1,0 +1,16 @@
+<button
+  [type]="type()"
+  [disabled]="disabled() || loading()"
+  class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 font-sans text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-65"
+  [ngClass]="{
+    'bg-tf-primary text-[#fffaf0] shadow-tf-soft hover:brightness-95 focus:ring-tf-primary': variant() === 'primary',
+    'bg-tf-ink text-[#fffaf0] shadow-tf-soft hover:brightness-95 focus:ring-tf-ink': variant() === 'secondary',
+    'bg-tf-danger text-[#fffaf0] shadow-tf-soft hover:brightness-95 focus:ring-tf-danger': variant() === 'danger',
+    'border border-tf-border bg-transparent text-tf-ink hover:bg-white/50 focus:ring-tf-primary': variant() === 'ghost'
+  }"
+>
+  @if (loading()) {
+    <mat-progress-spinner diameter="16" mode="indeterminate" />
+  }
+  <ng-content />
+</button>
